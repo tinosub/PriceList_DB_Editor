@@ -31,8 +31,8 @@ public static class DocumentExportService
         sheet.Cell("B7").Value = "Category";
         sheet.Cell("C7").Value = "Part No.";
         sheet.Cell("D7").Value = "Part Name";
-        sheet.Cell("E7").Value = "Qty";
-        sheet.Cell("F7").Value = "Description";
+        sheet.Cell("E7").Value = "Description";
+        sheet.Cell("F7").Value = "Qty";
         var header = sheet.Range("A7:F7");
         header.Style.Font.Bold = true;
         header.Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F3F5");
@@ -43,8 +43,8 @@ public static class DocumentExportService
             sheet.Cell(row, 2).Value = string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel;
             sheet.Cell(row, 3).Value = item.PartNo;
             sheet.Cell(row, 4).Value = item.PartName;
-            sheet.Cell(row, 5).Value = item.Quantity.HasValue ? item.Quantity.Value : "";
-            sheet.Cell(row, 6).Value = item.Description;
+            sheet.Cell(row, 5).Value = item.Description;
+            sheet.Cell(row, 6).Value = item.Quantity.HasValue ? item.Quantity.Value : "";
             sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
             sheet.Row(row).Style.Alignment.WrapText = true;
             row++;
@@ -99,14 +99,14 @@ public static class DocumentExportService
                         });
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "No.", "Category", "Part No.", "Part Name", "Qty", "Description" })
+                            foreach (var title in new[] { "No.", "Category", "Part No.", "Part Name", "Description", "Qty" })
                                 header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(title).Bold();
                         });
                         var index = 1;
                         foreach (var item in lines)
                         {
                             var values = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
-                                item.PartNo, item.PartName, item.Quantity?.ToString("0.##") ?? "", item.Description };
+                                item.PartNo, item.PartName, item.Description, item.Quantity?.ToString("0.##") ?? "" };
                             foreach (var value in values)
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
                         }
