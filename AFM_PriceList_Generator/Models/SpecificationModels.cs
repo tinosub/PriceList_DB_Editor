@@ -37,13 +37,13 @@ public sealed class SpecificationLine : INotifyPropertyChanged
     public bool Included
     {
         get => _included;
-        set { if (_included == value) return; _included = value; OnPropertyChanged(); }
+        set { if (IsFixed && !value) return; if (_included == value) return; _included = value; OnPropertyChanged(); }
     }
 
     public double Quantity
     {
         get => _quantity;
-        set { if (_quantity == value) return; _quantity = value < 0 ? 0 : value; OnPropertyChanged(); }
+        set { if (IsFixed || _quantity == value) return; _quantity = value < 0 ? 0 : value; OnPropertyChanged(); }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
