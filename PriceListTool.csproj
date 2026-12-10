@@ -20,6 +20,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="AFM_Specification_Tool/**/*.cs" />
+    <Page Remove="AFM_Specification_Tool/**/*.xaml" />
+    <ApplicationDefinition Remove="AFM_Specification_Tool/**/*.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- 빌드 시 pricelist.db를 실행 폴더로 복사 (개발 편의용, 배포 시 경로 정책은 따로 정할 것) -->
     <None Update="pricelist.db">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
