@@ -31,6 +31,9 @@ public sealed class SpecificationLine : INotifyPropertyChanged
     public string Description { get; init; } = "";
     public int SortOrder { get; init; }
 
+    public bool IsFixed { get; init; }
+    public bool CanToggle => !IsFixed;
+
     public bool Included
     {
         get => _included;
