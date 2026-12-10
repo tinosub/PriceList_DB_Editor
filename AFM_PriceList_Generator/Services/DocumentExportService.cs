@@ -19,8 +19,8 @@ public static class DocumentExportService
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("AFM Specification");
         sheet.Cell("A1").Value = "AFM CUSTOMER SPECIFICATION";
-        sheet.Range("A1:G1").Merge().Style.Font.Bold = true;
-        sheet.Range("A1:G1").Style.Font.FontSize = 16;
+        sheet.Range("A1:F1").Merge().Style.Font.Bold = true;
+        sheet.Range("A1:F1").Style.Font.FontSize = 16;
         sheet.Cell("A3").Value = "Customer"; sheet.Cell("B3").Value = project.Customer;
         sheet.Cell("D3").Value = "Project"; sheet.Cell("E3").Value = project.ProjectName;
         sheet.Cell("A4").Value = "Reference No."; sheet.Cell("B4").Value = project.ReferenceNo;
@@ -31,10 +31,9 @@ public static class DocumentExportService
         sheet.Cell("B7").Value = "Category";
         sheet.Cell("C7").Value = "Part No.";
         sheet.Cell("D7").Value = "Part Name";
-        sheet.Cell("E7").Value = "Selection";
-        sheet.Cell("F7").Value = "Qty";
-        sheet.Cell("G7").Value = "Description";
-        var header = sheet.Range("A7:G7");
+        sheet.Cell("E7").Value = "Qty";
+        sheet.Cell("F7").Value = "Description";
+        var header = sheet.Range("A7:F7");
         header.Style.Font.Bold = true;
         header.Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F3F5");
         var row = 8;
@@ -44,9 +43,8 @@ public static class DocumentExportService
             sheet.Cell(row, 2).Value = string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel;
             sheet.Cell(row, 3).Value = item.PartNo;
             sheet.Cell(row, 4).Value = item.PartName;
-            sheet.Cell(row, 5).Value = item.SelectionCode;
-            sheet.Cell(row, 6).Value = item.Quantity;
-            sheet.Cell(row, 7).Value = item.Description;
+            sheet.Cell(row, 5).Value = item.Quantity;
+            sheet.Cell(row, 6).Value = item.Description;
             sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
             sheet.Row(row).Style.Alignment.WrapText = true;
             row++;
@@ -54,7 +52,7 @@ public static class DocumentExportService
         sheet.Cell(row + 1, 1).Value = "Notes";
         sheet.Cell(row + 1, 2).Value = project.Notes;
         sheet.Columns().AdjustToContents();
-        sheet.Column(7).Width = 55;
+        sheet.Column(6).Width = 55;
         sheet.Column(4).Width = Math.Max(sheet.Column(4).Width, 28);
         sheet.SheetView.FreezeRows(7);
         sheet.RangeUsed()!.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
@@ -97,18 +95,18 @@ public static class DocumentExportService
                         {
                             columns.ConstantColumn(28); columns.RelativeColumn(1.2f);
                             columns.RelativeColumn(1.2f); columns.RelativeColumn(2);
-                            columns.RelativeColumn(1.2f); columns.ConstantColumn(42); columns.RelativeColumn(2.2f);
+                            columns.ConstantColumn(42); columns.RelativeColumn(2.2f);
                         });
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "No.", "Category", "Part No.", "Part Name", "Selection", "Qty", "Description" })
+                            foreach (var title in new[] { "No.", "Category", "Part No.", "Part Name", "Qty", "Description" })
                                 header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(title).Bold();
                         });
                         var index = 1;
                         foreach (var item in lines)
                         {
                             var values = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
-                                item.PartNo, item.PartName, item.SelectionCode, item.Quantity.ToString("0.##"), item.Description };
+                                item.PartNo, item.PartName, item.Quantity.ToString("0.##"), item.Description };
                             foreach (var value in values)
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
                         }
