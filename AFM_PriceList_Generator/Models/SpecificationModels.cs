@@ -36,14 +36,16 @@ public sealed class SpecificationLine : INotifyPropertyChanged
         get => _quantity;
         set
         {
-            if ((IsFixed && _quantity.HasValue) || _quantity == value) return;
+            if (IsFixed || _quantity == value) return;
             _quantity = value.HasValue && value.Value <= 0 ? null : value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(Included));
+            OnPropertyChanged(nameof(HasQuantity));
         }
     }
 
     public bool Included => IsFixed || (Quantity.HasValue && Quantity.Value > 0);
+    public bool HasQuantity => Quantity.HasValue && Quantity.Value > 0;
 
     public void SetInitialQuantity(double? value) => _quantity = value;
 
