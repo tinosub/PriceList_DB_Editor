@@ -43,7 +43,7 @@ public static class DocumentExportService
             sheet.Cell(row, 2).Value = string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel;
             sheet.Cell(row, 3).Value = item.PartNo;
             sheet.Cell(row, 4).Value = item.PartName;
-            sheet.Cell(row, 5).Value = item.Quantity ?? 0;
+            sheet.Cell(row, 5).Value = item.Quantity.HasValue ? item.Quantity.Value : "";
             sheet.Cell(row, 6).Value = item.Description;
             sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
             sheet.Row(row).Style.Alignment.WrapText = true;
