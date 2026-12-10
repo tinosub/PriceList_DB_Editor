@@ -90,7 +90,7 @@ ORDER BY COALESCE(l.SortOrder, 0), p.Id";
                 SortOrder = reader.GetInt32(6),
                 Description = reader.GetString(7),
                 IsFixed = isFixed,
-                Quantity = isFixed || isDefaultOne ? 1 : null
+                Quantity = isDefaultOne ? 1 : null
             });
         }
         return result;
