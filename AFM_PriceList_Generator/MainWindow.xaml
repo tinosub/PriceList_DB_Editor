@@ -29,161 +29,41 @@
    <Border Grid.Row="0" Style="{StaticResource Card}" Padding="12,8">
     <Grid>
      <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/>
-      <ColumnDefinition Width="0.9*"/><ColumnDefinition Width="1.1*"/>
-      <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/>
+      <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
      </Grid.ColumnDefinitions>
-     <StackPanel Grid.Column="0" Margin="4">
-      <TextBlock Text="고객사" Foreground="#6B7280" FontSize="11"/>
-      <TextBox x:Name="CustomerBox" Height="30" VerticalContentAlignment="Center"/>
-     </StackPanel>
-     <StackPanel Grid.Column="1" Margin="4">
-      <TextBlock Text="프로젝트명" Foreground="#6B7280" FontSize="11"/>
-      <TextBox x:Name="ProjectBox" Height="30" VerticalContentAlignment="Center"/>
-     </StackPanel>
-     <StackPanel Grid.Column="2" Margin="4">
-      <TextBlock Text="문서 번호" Foreground="#6B7280" FontSize="11"/>
-      <TextBox x:Name="ReferenceBox" Height="30" VerticalContentAlignment="Center"/>
-     </StackPanel>
-     <StackPanel Grid.Column="3" Margin="4">
-      <TextBlock Text="작성자" Foreground="#6B7280" FontSize="11"/>
-      <TextBox x:Name="PreparedByBox" Height="30" VerticalContentAlignment="Center"/>
-     </StackPanel>
-     <StackPanel Grid.Column="4" Margin="4">
-      <TextBlock Text="기준 장비" Foreground="#6B7280" FontSize="11"/>
-      <TextBlock x:Name="EquipmentSummary" Text="미선택" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,5"/>
-     </StackPanel>
-     <StackPanel Grid.Column="5" Margin="4">
-      <TextBlock Text="제품 그룹" Foreground="#6B7280" FontSize="11"/>
-      <ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" SelectionChanged="GroupCombo_SelectionChanged" Height="30"/>
-     </StackPanel>
-     <StackPanel Grid.Column="6" Margin="4">
-      <TextBlock Text="제품 구성" Foreground="#6B7280" FontSize="11"/>
-      <ComboBox x:Name="EquipmentCombo" DisplayMemberPath="Name" SelectionChanged="EquipmentCombo_SelectionChanged" Height="30"/>
-     </StackPanel>
+     <StackPanel Grid.Column="0" Margin="4"><TextBlock Text="고객사" FontSize="11"/><TextBox x:Name="CustomerBox" Height="30" VerticalContentAlignment="Center"/></StackPanel>
+     <StackPanel Grid.Column="1" Margin="4"><TextBlock Text="프로젝트명" FontSize="11"/><TextBox x:Name="ProjectBox" Height="30" VerticalContentAlignment="Center"/></StackPanel>
+     <StackPanel Grid.Column="2" Margin="4"><TextBlock Text="문서 번호" FontSize="11"/><TextBox x:Name="ReferenceBox" Height="30" VerticalContentAlignment="Center"/></StackPanel>
+     <StackPanel Grid.Column="3" Margin="4"><TextBlock Text="작성자" FontSize="11"/><TextBox x:Name="PreparedByBox" Height="30" VerticalContentAlignment="Center"/></StackPanel>
+     <StackPanel Grid.Column="4" Margin="4"><TextBlock Text="기준 장비" FontSize="11"/><TextBlock x:Name="EquipmentSummary" Text="미선택" VerticalAlignment="Center" Margin="0,5"/></StackPanel>
+     <StackPanel Grid.Column="6" Margin="4" Width="170"><TextBlock Text="제품 그룹" FontSize="11"/><ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" SelectionChanged="GroupCombo_SelectionChanged" Height="30"/></StackPanel>
+     <StackPanel Grid.Column="7" Margin="4" Width="190"><TextBlock Text="제품 구성" FontSize="11"/><ComboBox x:Name="EquipmentCombo" DisplayMemberPath="Name" SelectionChanged="EquipmentCombo_SelectionChanged" Height="30"/></StackPanel>
     </Grid>
    </Border>
    <Grid Grid.Row="1">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="230" MinWidth="180"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-    <Border Grid.Column="0" Style="{StaticResource Card}">
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="6"/><RowDefinition Height="150" MinHeight="70"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource Card}">
      <DockPanel>
-      <TextBlock DockPanel.Dock="Top" Text="AFM 제품 구성" Style="{StaticResource SectionHeader}"/>
-      <StackPanel>
-       <TextBlock Text="선택 방법" Style="{StaticResource SectionHeader}" Margin="4,8,4,4"/>
-       <TextBlock Text="수량이 입력된 항목이 최종 사양 목록에 포함됨. 구성구분 1은 기본 수량 1로 시작하며 수정 가능함. 구성구분 0은 수량을 입력하여 선택함. 구성구분 v는 항상 포함되며 수정 불가함."
-        TextWrapping="Wrap" Foreground="#6B7280" Margin="4" LineHeight="19"/>
-      </StackPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+       <Button Content="초기화" DockPanel.Dock="Right" Click="ResetSelection_Click"/>
+       <TextBlock Text="고객 사양 선택" Style="{StaticResource SectionHeader}"/>
+      </DockPanel>
+      <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" IsReadOnly="False" PreviewKeyDown="PartsGrid_PreviewKeyDown" SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}" LoadingRow="PartsGrid_LoadingRow" CanUserResizeRows="False">
+       <DataGrid.RowStyle><Style TargetType="{x:Type DataGridRow}"><Setter Property="MinHeight" Value="30"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type DataGridRow}"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"><DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/></Border></ControlTemplate></Setter.Value></Setter></Style></DataGrid.RowStyle>
+       <DataGrid.ColumnHeaderStyle><Style TargetType="{x:Type DataGridColumnHeader}"><Setter Property="Background" Value="#F3F4F6"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="8,6"/><Setter Property="BorderBrush" Value="#D1D5DB"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type DataGridColumnHeader}"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/></Border></ControlTemplate></Setter.Value></Setter></Style></DataGrid.ColumnHeaderStyle>
+       <DataGrid.Columns>
+        <DataGridTemplateColumn Header="선택상태" Width="72" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="●" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasQuantity, Converter={StaticResource BooleanToVisibilityConverter}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100"/>
+        <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"/>
+        <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"/>
+        <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3,0,21"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+        <DataGridTemplateColumn Header="수량" Width="80"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Quantity, TargetNullValue=''}" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate><DataGridTemplateColumn.CellEditingTemplate><DataTemplate><TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate></DataGridTemplateColumn>
+       </DataGrid.Columns>
+      </DataGrid>
      </DockPanel>
     </Border>
-    <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
-    <Grid Grid.Column="2">
-     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="150"/></Grid.RowDefinitions>
-     <Border Grid.Row="0" Style="{StaticResource Card}">
-      <DockPanel>
-       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-         <Button Content="초기화" Click="ResetSelection_Click"/>
-        </StackPanel>
-        <TextBlock Text="고객 사양 선택" Style="{StaticResource SectionHeader}"/>
-       </DockPanel>
-       <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" IsReadOnly="False" PreviewKeyDown="PartsGrid_PreviewKeyDown"
-        SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}" LoadingRow="PartsGrid_LoadingRow">
-        <DataGrid.RowStyle>
-         <Style TargetType="{x:Type DataGridRow}">
-          <Setter Property="Template">
-           <Setter.Value>
-            <ControlTemplate TargetType="{x:Type DataGridRow}">
-             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
-              <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
-             </Border>
-            </ControlTemplate>
-           </Setter.Value>
-          </Setter>
-         </Style>
-        </DataGrid.RowStyle>
-        <DataGrid.ColumnHeaderStyle>
-         <Style TargetType="{x:Type DataGridColumnHeader}">
-          <Setter Property="Background" Value="#F3F4F6"/>
-          <Setter Property="Foreground" Value="#374151"/>
-          <Setter Property="FontWeight" Value="SemiBold"/>
-          <Setter Property="Padding" Value="8,6"/>
-          <Setter Property="BorderBrush" Value="#D1D5DB"/>
-          <Setter Property="BorderThickness" Value="0,0,0,1"/>
-          <Setter Property="HorizontalContentAlignment" Value="Left"/>
-          <Setter Property="VerticalContentAlignment" Value="Center"/>
-          <Setter Property="Template">
-           <Setter.Value>
-            <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
-             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
-             </Border>
-            </ControlTemplate>
-           </Setter.Value>
-          </Setter>
-         </Style>
-        </DataGrid.ColumnHeaderStyle>
-        <DataGrid.Columns>
-         <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100">
-          <DataGridTextColumn.CellStyle>
-           <Style TargetType="{x:Type DataGridCell}">
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="0,0,1,0"/>
-           </Style>
-          </DataGridTextColumn.CellStyle>
-          <DataGridTextColumn.HeaderStyle>
-           <Style TargetType="{x:Type DataGridColumnHeader}">
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="0,0,1,0"/>
-           </Style>
-          </DataGridTextColumn.HeaderStyle>
-         </DataGridTextColumn>
-         <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"/>
-         <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"/>
-         <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"/>
-         <DataGridTemplateColumn Header="수량" Width="80">
-          <DataGridTemplateColumn.CellTemplate><DataTemplate>
-           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent">
-            <TextBox.Style>
-             <Style TargetType="{x:Type TextBox}">
-              <Setter Property="Foreground" Value="#111827"/>
-              <Setter Property="FontWeight" Value="Normal"/>
-              <Style.Triggers>
-               <DataTrigger Binding="{Binding SelectionCode}" Value="1">
-                <Setter Property="FontWeight" Value="Bold"/>
-               </DataTrigger>
-               <DataTrigger Binding="{Binding SelectionCode}" Value="0">
-                <Setter Property="Foreground" Value="#2563EB"/>
-               </DataTrigger>
-              </Style.Triggers>
-             </Style>
-            </TextBox.Style>
-           </TextBox>
-          </DataTemplate></DataGridTemplateColumn.CellTemplate>
-          <DataGridTemplateColumn.CellStyle>
-           <Style TargetType="{x:Type DataGridCell}">
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="1,0,0,0"/>
-           </Style>
-          </DataGridTemplateColumn.CellStyle>
-          <DataGridTemplateColumn.HeaderStyle>
-           <Style TargetType="{x:Type DataGridColumnHeader}">
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="1,0,0,0"/>
-           </Style>
-          </DataGridTemplateColumn.HeaderStyle>
-         </DataGridTemplateColumn>
-        </DataGrid.Columns>
-       </DataGrid>
-      </DockPanel>
-     </Border>
-     <Border Grid.Row="1" Style="{StaticResource Card}">
-      <DockPanel>
-       <TextBlock DockPanel.Dock="Top" Text="협의 메모" Style="{StaticResource SectionHeader}"/>
-       <TextBox x:Name="NotesBox" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-        BorderBrush="#E5E7EB" Padding="8" />
-      </DockPanel>
-     </Border>
-    </Grid>
+    <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#D1D5DB" ShowsPreview="True"/>
+    <Border Grid.Row="2" Style="{StaticResource Card}"><DockPanel><TextBlock DockPanel.Dock="Top" Text="협의 메모" Style="{StaticResource SectionHeader}"/><TextBox x:Name="NotesBox" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderBrush="#E5E7EB" Padding="8"/></DockPanel></Border>
    </Grid>
   </Grid>
  </DockPanel>
