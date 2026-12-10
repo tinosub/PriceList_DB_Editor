@@ -15,12 +15,12 @@
      <Button Content="XLSX 출력" Background="#E3EEFC" Click="ExportExcel_Click"/>
      <Button Content="PDF 출력" Background="#E3EEFC" Click="ExportPdf_Click"/>
     </StackPanel>
-    <TextBlock Text="AFM SPECIFICATION" FontSize="16" FontWeight="Bold" Foreground="#1F2937" VerticalAlignment="Center"/>
+    <TextBlock Text="AFM SPECIFICATION" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
    </DockPanel>
   </Border>
   <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0" Padding="14,7">
    <DockPanel>
-    <TextBlock x:Name="StatusText" Text="기준 DB 연결 대기" Foreground="#555555"/>
+    <TextBlock x:Name="StatusText" Text="기준 DB 연결 대기"/>
     <TextBlock x:Name="CountText" DockPanel.Dock="Right" Text="선택 0 / 전체 0" Foreground="#555555"/>
    </DockPanel>
   </Border>
