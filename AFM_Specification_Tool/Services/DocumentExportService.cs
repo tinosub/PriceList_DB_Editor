@@ -107,7 +107,7 @@ public static class DocumentExportService
                         var index = 1;
                         foreach (var item in lines)
                         {
-                            var values = new[] { index++.ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
+                            var values = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
                                 item.PartNo, item.PartName, item.SelectionCode, item.Quantity.ToString("0.##") };
                             foreach (var value in values)
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
