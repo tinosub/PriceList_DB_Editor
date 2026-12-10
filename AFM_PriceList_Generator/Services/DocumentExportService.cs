@@ -43,7 +43,7 @@ public static class DocumentExportService
             sheet.Cell(row, 2).Value = string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel;
             sheet.Cell(row, 3).Value = item.PartNo;
             sheet.Cell(row, 4).Value = item.PartName;
-            sheet.Cell(row, 5).Value = item.Quantity;
+            sheet.Cell(row, 5).Value = item.Quantity ?? 0;
             sheet.Cell(row, 6).Value = item.Description;
             sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
             sheet.Row(row).Style.Alignment.WrapText = true;
@@ -106,7 +106,7 @@ public static class DocumentExportService
                         foreach (var item in lines)
                         {
                             var values = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
-                                item.PartNo, item.PartName, item.Quantity.ToString("0.##"), item.Description };
+                                item.PartNo, item.PartName, item.Quantity?.ToString("0.##") ?? "", item.Description };
                             foreach (var value in values)
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
                         }
