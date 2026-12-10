@@ -110,6 +110,8 @@ public partial class MainWindow : Window
         PreparedBy = PreparedByBox.Text.Trim(),
         Notes = NotesBox.Text,
         SourceDatabase = _databasePath,
+        GroupName = _groupName,
+        EquipmentName = _equipmentName,
         UpdatedAt = DateTime.Now,
         Lines = _lines.Select(x => new SpecificationLine
         {
@@ -127,6 +129,9 @@ public partial class MainWindow : Window
         ReferenceBox.Text = project.ReferenceNo;
         PreparedByBox.Text = project.PreparedBy;
         NotesBox.Text = project.Notes;
+        _groupName = project.GroupName;
+        _equipmentName = project.EquipmentName;
+        EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "장비 미선택" : $"{_groupName} / {_equipmentName}";
         _lines.Clear();
         foreach (var line in project.Lines)
         {
