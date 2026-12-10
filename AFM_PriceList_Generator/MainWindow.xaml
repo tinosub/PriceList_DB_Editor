@@ -91,7 +91,7 @@
          <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"/>
          <DataGridTemplateColumn Header="수량" Width="80">
           <DataGridTemplateColumn.CellTemplate><DataTemplate>
-           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus, TargetNullValue=}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent"/>
+           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent"/>
           </DataTemplate></DataGridTemplateColumn.CellTemplate>
          </DataGridTemplateColumn>
          <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"/>
