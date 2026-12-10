@@ -66,7 +66,7 @@
        <ComboBox x:Name="EquipmentCombo" DisplayMemberPath="Name" SelectionChanged="EquipmentCombo_SelectionChanged" Height="32"/>
        <Separator Margin="4,16"/>
        <TextBlock Text="선택 방법" Style="{StaticResource SectionHeader}"/>
-       <TextBlock Text="고객과 협의한 항목의 선택란을 체크하고 수량을 입력함. 기본 구성 여부는 원본 DB의 구성 구분을 참고함."
+       <TextBlock Text="수량이 입력된 항목이 최종 사양 목록에 포함됨. 구성구분 1은 기본 수량 1로 시작하며 수정 가능함. 구성구분 0은 수량을 입력하여 선택함. 구성구분 v는 항상 포함되며 수정 불가함."
         TextWrapping="Wrap" Foreground="#6B7280" Margin="4" LineHeight="19"/>
       </StackPanel>
      </DockPanel>
@@ -86,17 +86,12 @@
        <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="False"
         SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}">
         <DataGrid.Columns>
-         <DataGridTemplateColumn Header="선택" Width="55">
-          <DataGridTemplateColumn.CellTemplate><DataTemplate>
-           <CheckBox IsChecked="{Binding Included, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanToggle}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </DataTemplate></DataGridTemplateColumn.CellTemplate>
-         </DataGridTemplateColumn>
          <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100"/>
          <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"/>
          <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"/>
          <DataGridTemplateColumn Header="수량" Width="80">
           <DataGridTemplateColumn.CellTemplate><DataTemplate>
-           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent"/>
+           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus, TargetNullValue=}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent"/>
           </DataTemplate></DataGridTemplateColumn.CellTemplate>
          </DataGridTemplateColumn>
          <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"/>
