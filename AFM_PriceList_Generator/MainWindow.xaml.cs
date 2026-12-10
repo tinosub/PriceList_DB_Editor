@@ -213,6 +213,17 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message, "PDF 출력 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
+    private void PartsGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
+    {
+        var index = e.Row.GetIndex();
+        var hasCategoryBoundary = index > 0
+            && _lines[index - 1].CategoryLabel != _lines[index].CategoryLabel;
+
+        e.Row.BorderBrush = new System.Windows.Media.SolidColorBrush(
+            System.Windows.Media.Color.FromRgb(156, 163, 175));
+        e.Row.BorderThickness = new Thickness(0, hasCategoryBoundary ? 3 : 0, 0, 1);
+    }
+
     private void UpdateCount()
     {
         CountText.Text = $"최종 목록 {_lines.Count(x => x.Included)} / 전체 {_lines.Count}";
