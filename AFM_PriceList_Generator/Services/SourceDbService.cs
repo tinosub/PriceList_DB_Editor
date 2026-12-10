@@ -78,7 +78,7 @@ ORDER BY COALESCE(l.SortOrder, 0), p.Id";
         {
             var code = reader.GetString(5).Trim();
             var isFixed = string.Equals(code, "v", StringComparison.OrdinalIgnoreCase);
-            var isBaseQty = int.TryParse(code, out var baseQty) && baseQty >= 1;
+            var isDefaultOne = code == "1";
             result.Add(new SpecificationLine
             {
                 PartId = reader.GetInt32(0),
@@ -90,8 +90,8 @@ ORDER BY COALESCE(l.SortOrder, 0), p.Id";
                 SortOrder = reader.GetInt32(6),
                 Description = reader.GetString(7),
                 IsFixed = isFixed,
-                Included = isFixed || isBaseQty,
-                Quantity = isBaseQty ? baseQty : 1
+                Included = isFixed || isDefaultOne,
+                Quantity = 1
             });
         }
         return result;
