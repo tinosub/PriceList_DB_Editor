@@ -390,12 +390,28 @@ public partial class MainWindow : Window
     private void ClearQuantity_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is SpecificationLine line && !line.IsFixed)
+        {
             line.Quantity = null;
+            QueueFilterRefresh();
+        }
+    }
+
+    private void PartsGrid_CellEditEnding(object sender, System.Windows.Controls.DataGridCellEditEndingEventArgs e)
+    {
+        QueueFilterRefresh();
+    }
+
+    private void QueueFilterRefresh()
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_showSelectedOnly) _linesView.Refresh();
+            UpdateCount();
+        }), System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private void UpdateCount()
     {
         CountText.Text = $"최종 목록 {_lines.Count(x => x.Included)} / 전체 {_lines.Count}";
-        _linesView.Refresh();
     }
 }
