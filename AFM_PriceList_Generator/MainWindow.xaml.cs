@@ -92,13 +92,13 @@ public partial class MainWindow : Window
 
     private void SelectAll_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var line in _lines) line.Included = true;
+        foreach (var line in _lines.Where(x => !x.IsFixed && !x.Quantity.HasValue)) line.Quantity = 1;
         UpdateCount();
     }
 
     private void ClearSelection_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var line in _lines.Where(x => !x.IsFixed)) line.Included = false;
+        foreach (var line in _lines.Where(x => !x.IsFixed)) line.Quantity = null;
         UpdateCount();
     }
 
@@ -118,7 +118,7 @@ public partial class MainWindow : Window
             PartId = x.PartId, PartNo = x.PartNo, PartName = x.PartName,
             Category = x.Category, CategoryLabel = x.CategoryLabel,
             SelectionCode = x.SelectionCode, Description = x.Description,
-            SortOrder = x.SortOrder, IsFixed = x.IsFixed, Included = x.Included, Quantity = x.Quantity
+            SortOrder = x.SortOrder, IsFixed = x.IsFixed, Quantity = x.Quantity
         }).ToList()
     };
 
@@ -179,7 +179,7 @@ public partial class MainWindow : Window
             MessageBox.Show("최종 문서에 포함할 사양을 하나 이상 선택해야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
-        if (_lines.Any(x => x.Included && x.Quantity <= 0))
+        if (_lines.Any(x => x.Included && (!x.Quantity.HasValue || x.Quantity.Value <= 0)))
         {
             MessageBox.Show("선택된 항목의 수량은 0보다 커야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
@@ -215,6 +215,6 @@ public partial class MainWindow : Window
 
     private void UpdateCount()
     {
-        CountText.Text = $"선택 {_lines.Count(x => x.Included)} / 전체 {_lines.Count}";
+        CountText.Text = $"최종 목록 {_lines.Count(x => x.Included)} / 전체 {_lines.Count}";
     }
 }
