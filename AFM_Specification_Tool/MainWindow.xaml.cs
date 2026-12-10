@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         PartsGrid.ItemsSource = _lines;
+        foreach (var line in _lines) line.PropertyChanged += (_, _) => UpdateCount();
         TryConnectDefaultDatabase();
         UpdateCount();
     }
@@ -79,7 +80,11 @@ public partial class MainWindow : Window
         _equipmentName = equipment.Name;
         var items = _source.GetParts(equipment.Id);
         _lines.Clear();
-        foreach (var item in items) _lines.Add(item);
+        foreach (var item in items)
+        {
+            item.PropertyChanged += (_, _) => UpdateCount();
+            _lines.Add(item);
+        }
         EquipmentSummary.Text = $"{_groupName} / {_equipmentName}";
         StatusText.Text = $"장비 목록 로드 완료: {items.Count}개 항목";
         UpdateCount();
@@ -111,7 +116,7 @@ public partial class MainWindow : Window
             PartId = x.PartId, PartNo = x.PartNo, PartName = x.PartName,
             Category = x.Category, CategoryLabel = x.CategoryLabel,
             SelectionCode = x.SelectionCode, Description = x.Description,
-            SortOrder = x.SortOrder, Included = x.Included, Quantity = x.Quantity
+            SortOrder = x.SortOrder, IsFixed = x.IsFixed, Included = x.Included, Quantity = x.Quantity
         }).ToList()
     };
 
@@ -123,7 +128,11 @@ public partial class MainWindow : Window
         PreparedByBox.Text = project.PreparedBy;
         NotesBox.Text = project.Notes;
         _lines.Clear();
-        foreach (var line in project.Lines) _lines.Add(line);
+        foreach (var line in project.Lines)
+        {
+            line.PropertyChanged += (_, _) => UpdateCount();
+            _lines.Add(line);
+        }
         UpdateCount();
     }
 
