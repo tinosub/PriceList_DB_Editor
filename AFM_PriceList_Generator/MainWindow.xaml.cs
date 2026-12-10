@@ -217,7 +217,11 @@ public partial class MainWindow : Window
     {
         PushUndoState();
         _suspendHistory = true;
-        foreach (var line in _lines.Where(x => !x.IsFixed))
+        var allLines = _equipmentLines.Values.SelectMany(lines => lines)
+            .Concat(_lines)
+            .Distinct()
+            .Where(line => !line.IsFixed);
+        foreach (var line in allLines)
             line.Quantity = line.SelectionCode == "1" ? 1 : null;
         _suspendHistory = false;
         _lastState = CaptureState();
