@@ -94,8 +94,11 @@
          <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100"/>
          <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"/>
          <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"/>
-         <DataGridTextColumn Header="구성 구분" Binding="{Binding SelectionCode}" IsReadOnly="True" Width="1.2*" MinWidth="120"/>
-         <DataGridTextColumn Header="수량" Binding="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
+         <DataGridTemplateColumn Header="수량" Width="80">
+          <DataGridTemplateColumn.CellTemplate><DataTemplate>
+           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent"/>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate>
+         </DataGridTemplateColumn>
          <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"/>
         </DataGrid.Columns>
        </DataGrid>
