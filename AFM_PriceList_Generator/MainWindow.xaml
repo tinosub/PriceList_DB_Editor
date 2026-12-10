@@ -84,7 +84,7 @@
         <TextBlock Text="고객 사양 선택" Style="{StaticResource SectionHeader}"/>
        </DockPanel>
        <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="False"
-        SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}">
+        SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}" LoadingRow="PartsGrid_LoadingRow">
         <DataGrid.Columns>
          <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100"/>
          <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"/>
