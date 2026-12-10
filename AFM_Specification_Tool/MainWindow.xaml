@@ -86,7 +86,11 @@
        <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="False"
         SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}">
         <DataGrid.Columns>
-         <DataGridCheckBoxColumn Header="선택" Binding="{Binding Included, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="55"/>
+         <DataGridTemplateColumn Header="선택" Width="55">
+          <DataGridTemplateColumn.CellTemplate><DataTemplate>
+           <CheckBox IsChecked="{Binding Included, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanToggle}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate>
+         </DataGridTemplateColumn>
          <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100"/>
          <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"/>
          <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"/>
