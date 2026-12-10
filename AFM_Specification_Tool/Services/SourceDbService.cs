@@ -75,7 +75,9 @@ ORDER BY COALESCE(l.SortOrder, 0), p.Id";
         var result = new List<SpecificationLine>();
         while (reader.Read())
         {
-            var code = reader.GetString(5);
+            var code = reader.GetString(5).Trim();
+            var isFixed = string.Equals(code, "v", StringComparison.OrdinalIgnoreCase);
+            var isBaseQty = int.TryParse(code, out var baseQty) && baseQty >= 1;
             result.Add(new SpecificationLine
             {
                 PartId = reader.GetInt32(0),
@@ -86,9 +88,9 @@ ORDER BY COALESCE(l.SortOrder, 0), p.Id";
                 SelectionCode = code,
                 SortOrder = reader.GetInt32(6),
                 Description = reader.GetString(7),
-                Included = code.Contains("기본", StringComparison.OrdinalIgnoreCase) ||
-                           code.Contains("필수", StringComparison.OrdinalIgnoreCase),
-                Quantity = 1
+                IsFixed = isFixed,
+                Included = isFixed || isBaseQty,
+                Quantity = isBaseQty ? baseQty : 1
             });
         }
         return result;
