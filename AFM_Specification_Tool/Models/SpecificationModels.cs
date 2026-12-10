@@ -59,6 +59,8 @@ public sealed class SpecificationProject
     public string PreparedBy { get; set; } = "";
     public string Notes { get; set; } = "";
     public string SourceDatabase { get; set; } = "";
+    public string GroupName { get; set; } = "";
+    public string EquipmentName { get; set; } = "";
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
     public List<SpecificationLine> Lines { get; set; } = new();
 }
