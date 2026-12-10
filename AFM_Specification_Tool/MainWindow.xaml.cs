@@ -98,7 +98,7 @@ public partial class MainWindow : Window
 
     private void ClearSelection_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var line in _lines) line.Included = false;
+        foreach (var line in _lines.Where(x => !x.IsFixed)) line.Included = false;
         UpdateCount();
     }
 
