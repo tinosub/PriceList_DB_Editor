@@ -213,6 +213,113 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message, "PDF 출력 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
+    private void ResetSelection_Click(object sender, RoutedEventArgs e)
+    {
+        PushUndoState();
+        _suspendHistory = true;
+        foreach (var line in _lines.Where(x => !x.IsFixed))
+            line.Quantity = line.SelectionCode == "1" ? 1 : null;
+        _suspendHistory = false;
+        _lastState = CaptureState();
+        SaveAutosave();
+        UpdateCount();
+        PartsGrid.Items.Refresh();
+    }
+
+    private void PartsGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Z && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            UndoLastChange();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Delete)
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void Line_PropertyChanged(int equipmentId, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SpecificationLine.Quantity) || _suspendHistory) return;
+        PushUndoState();
+        _lastState = CaptureState();
+        SaveAutosave();
+        UpdateCount();
+    }
+
+    private void PushUndoState()
+    {
+        _undoStack.Push(_lastState.ToDictionary(
+            item => item.Key,
+            item => new Dictionary<int, double?>(item.Value)));
+    }
+
+    private Dictionary<int, Dictionary<int, double?>> CaptureState()
+    {
+        var state = _equipmentLines.ToDictionary(
+            equipment => equipment.Key,
+            equipment => equipment.Value.ToDictionary(line => line.PartId, line => line.Quantity));
+        if (!_currentEquipmentId.HasValue && _lines.Count > 0)
+            state[-1] = _lines.ToDictionary(line => line.PartId, line => line.Quantity);
+        return state;
+    }
+
+    private void UndoLastChange()
+    {
+        if (_undoStack.Count == 0) return;
+        var previous = _undoStack.Pop();
+        _suspendHistory = true;
+        foreach (var equipment in previous)
+        {
+            var lines = equipment.Key == -1
+                ? _lines.ToList()
+                : _equipmentLines.TryGetValue(equipment.Key, out var cached) ? cached : new List<SpecificationLine>();
+            foreach (var line in lines)
+                if (equipment.Value.TryGetValue(line.PartId, out var quantity) && !line.IsFixed)
+                    line.Quantity = quantity;
+        }
+        _suspendHistory = false;
+        _lastState = CaptureState();
+        SaveAutosave();
+        UpdateCount();
+        PartsGrid.Items.Refresh();
+    }
+
+    private void SaveAutosave()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(AutosavePath)!);
+            var state = new AutosaveState { DatabasePath = _databasePath, EquipmentLines = _equipmentLines };
+            File.WriteAllText(AutosavePath, JsonSerializer.Serialize(state));
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"자동 저장 실패: {ex.Message}";
+        }
+    }
+
+    private void LoadAutosave()
+    {
+        try
+        {
+            if (!File.Exists(AutosavePath)) return;
+            var state = JsonSerializer.Deserialize<AutosaveState>(File.ReadAllText(AutosavePath));
+            if (state is null || !string.Equals(state.DatabasePath, _databasePath, StringComparison.OrdinalIgnoreCase)) return;
+            foreach (var pair in state.EquipmentLines)
+            {
+                _equipmentLines[pair.Key] = pair.Value;
+                foreach (var line in pair.Value)
+                    line.PropertyChanged += (_, args) => Line_PropertyChanged(pair.Key, args);
+            }
+        }
+        catch
+        {
+            _equipmentLines.Clear();
+        }
+    }
+
     private void PartsGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
     {
         var index = _lines.IndexOf(e.Row.Item as SpecificationLine);
