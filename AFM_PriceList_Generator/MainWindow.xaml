@@ -107,6 +107,15 @@
           <Setter Property="BorderThickness" Value="0,0,0,1"/>
           <Setter Property="HorizontalContentAlignment" Value="Left"/>
           <Setter Property="VerticalContentAlignment" Value="Center"/>
+          <Setter Property="Template">
+           <Setter.Value>
+            <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
+             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+             </Border>
+            </ControlTemplate>
+           </Setter.Value>
+          </Setter>
          </Style>
         </DataGrid.ColumnHeaderStyle>
         <DataGrid.Columns>
