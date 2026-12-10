@@ -99,9 +99,12 @@ public partial class MainWindow : Window
         _lines.Clear();
         foreach (var item in items)
         {
-            item.PropertyChanged += (_, _) => UpdateCount();
+            item.PropertyChanged += (_, args) => Line_PropertyChanged(equipment.Id, args);
             _lines.Add(item);
         }
+        _currentEquipmentId = equipment.Id;
+        _equipmentLines[equipment.Id] = _lines.ToList();
+        _lastState = CaptureState();
         EquipmentSummary.Text = $"{_groupName} / {_equipmentName}";
         StatusText.Text = $"장비 목록 로드 완료: {items.Count}개 항목";
         UpdateCount();
@@ -256,7 +259,8 @@ public partial class MainWindow : Window
         }
         else if (e.Key == Key.Delete)
         {
-            e.Handled = true;
+            var editor = FindVisualParent<System.Windows.Controls.TextBox>(e.OriginalSource as DependencyObject);
+            if (editor is null || editor.IsReadOnly) e.Handled = true;
         }
     }
 
@@ -351,6 +355,16 @@ public partial class MainWindow : Window
         e.Row.BorderBrush = new System.Windows.Media.SolidColorBrush(
             System.Windows.Media.Color.FromRgb(156, 163, 175));
         e.Row.BorderThickness = new Thickness(0, hasCategoryBoundary ? 3 : 0, 0, 1);
+    }
+
+    private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject
+    {
+        while (child is not null)
+        {
+            if (child is T target) return target;
+            child = System.Windows.Media.VisualTreeHelper.GetParent(child);
+        }
+        return null;
     }
 
     private void UpdateCount()
