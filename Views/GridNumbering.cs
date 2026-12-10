@@ -152,10 +152,12 @@ public static class GridNumbering
     {
         g.CanUserReorderColumns = false;
         g.CanUserSortColumns = true;
-        g.CanUserResizeColumns = true; // 모든 열 폭 조절 가능 (맨 오른쪽 열의 오른쪽 벽만 고정)
+        g.CanUserResizeColumns = true; // 모든 열 폭 조절 가능
+        g.MinColumnWidth = 0; // DataGrid 기본 최소 너비 제한 제거
 
         foreach (var c in g.Columns)
         {
+            c.MinWidth = 0; // 모든 열이 0에 가까운 폭까지 축소 가능
             if (IsNumberColumn(c))
             {
                 c.SortMemberPath = NoSortKey;
@@ -600,8 +602,6 @@ public static class GridNumbering
     // - 인접한 두 열(왼쪽 열, 오른쪽 열)의 폭을 합계는 그대로 두고 맞바꾼다 -> 맨 왼쪽/맨 오른쪽 벽은 움직이지 않는다
     // - 두 열이 모두 별(*) 폭이면 별 비율만 바꿔서 창 크기에 비례해 움직이는 성질을 유지한다
     // - 맨 왼쪽 열의 왼쪽 손잡이, 맨 오른쪽 열의 오른쪽 손잡이만 숨긴다 (그 외 모든 구분선은 드래그 가능)
-    private const double MinColWidth = 24;
-
     public static readonly DependencyProperty ResizeSideProperty =
         DependencyProperty.RegisterAttached("ResizeSide", typeof(string), typeof(GridNumbering),
             new PropertyMetadata(null, OnResizeSideChanged));
@@ -671,10 +671,11 @@ public static class GridNumbering
         if (sender is not Thumb t || !Drags.TryGetValue(t, out var st)) return;
 
         st.Total += e.HorizontalChange;
-        var lo = Math.Max(Math.Max(st.Left.MinWidth, MinColWidth) - st.StartL, double.MinValue); // 가장 크게 줄일 수 있는 값(음수)
-        var hi = st.StartR - Math.Max(st.Right.MinWidth, MinColWidth);                            // 가장 크게 늘릴 수 있는 값
-        if (lo > 0) lo = 0;
-        if (hi < 0) hi = 0;
+        // 별도 고정 최소 폭을 두지 않고 각 열의 MinWidth만 기준으로 드래그 범위를 제한함
+        var minLeft = Math.Max(0, st.Left.MinWidth);
+        var minRight = Math.Max(0, st.Right.MinWidth);
+        var lo = minLeft - st.StartL;
+        var hi = st.StartR - minRight;
         var d = Math.Min(Math.Max(st.Total, lo), hi);
 
         var nl = st.StartL + d;
