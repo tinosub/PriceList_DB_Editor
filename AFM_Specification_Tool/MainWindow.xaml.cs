@@ -1,0 +1,206 @@
+using AFMSpecificationTool.Models;
+using AFMSpecificationTool.Services;
+using Microsoft.Win32;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+
+namespace AFMSpecificationTool;
+
+public partial class MainWindow : Window
+{
+    private readonly SourceDbService _source = new();
+    private readonly ObservableCollection<SpecificationLine> _lines = new();
+    private string _databasePath = "";
+    private string _groupName = "";
+    private string _equipmentName = "";
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        PartsGrid.ItemsSource = _lines;
+        TryConnectDefaultDatabase();
+        UpdateCount();
+    }
+
+    private void TryConnectDefaultDatabase()
+    {
+        var candidates = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "pricelist.db"),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "pricelist.db"))
+        };
+        var found = candidates.FirstOrDefault(File.Exists);
+        if (found is not null) LoadDatabase(found, false);
+    }
+
+    private void ConnectDatabase_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Title = "기준 가격 DB 선택", Filter = "SQLite DB (*.db;*.sqlite)|*.db;*.sqlite|모든 파일 (*.*)|*.*" };
+        if (dialog.ShowDialog() == true) LoadDatabase(dialog.FileName, true);
+    }
+
+    private void LoadDatabase(string path, bool report)
+    {
+        try
+        {
+            _source.SetDatabase(path);
+            _databasePath = Path.GetFullPath(path);
+            GroupCombo.ItemsSource = _source.GetGroups();
+            GroupCombo.SelectedIndex = -1;
+            EquipmentCombo.ItemsSource = null;
+            _lines.Clear();
+            StatusText.Text = $"읽기 전용 DB 연결: {_databasePath}";
+            if (report) MessageBox.Show("기준 DB 연결 완료. 원본 DB는 읽기 전용으로 열림.", "DB 연결", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "기준 DB 연결 실패";
+            MessageBox.Show(ex.Message, "DB 연결 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void GroupCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (GroupCombo.SelectedItem is not EquipmentGroupItem group) return;
+        _groupName = group.Name;
+        EquipmentCombo.ItemsSource = _source.GetEquipments(group.Id);
+        EquipmentCombo.SelectedIndex = -1;
+        _lines.Clear();
+        _equipmentName = "";
+        EquipmentSummary.Text = "장비 미선택";
+        UpdateCount();
+    }
+
+    private void EquipmentCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (EquipmentCombo.SelectedItem is not EquipmentItem equipment) return;
+        _equipmentName = equipment.Name;
+        var items = _source.GetParts(equipment.Id);
+        _lines.Clear();
+        foreach (var item in items) _lines.Add(item);
+        EquipmentSummary.Text = $"{_groupName} / {_equipmentName}";
+        StatusText.Text = $"장비 목록 로드 완료: {items.Count}개 항목";
+        UpdateCount();
+    }
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var line in _lines) line.Included = true;
+        UpdateCount();
+    }
+
+    private void ClearSelection_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var line in _lines) line.Included = false;
+        UpdateCount();
+    }
+
+    private SpecificationProject BuildProject() => new()
+    {
+        Customer = CustomerBox.Text.Trim(),
+        ProjectName = ProjectBox.Text.Trim(),
+        ReferenceNo = ReferenceBox.Text.Trim(),
+        PreparedBy = PreparedByBox.Text.Trim(),
+        Notes = NotesBox.Text,
+        SourceDatabase = _databasePath,
+        UpdatedAt = DateTime.Now,
+        Lines = _lines.Select(x => new SpecificationLine
+        {
+            PartId = x.PartId, PartNo = x.PartNo, PartName = x.PartName,
+            Category = x.Category, CategoryLabel = x.CategoryLabel,
+            SelectionCode = x.SelectionCode, Description = x.Description,
+            SortOrder = x.SortOrder, Included = x.Included, Quantity = x.Quantity
+        }).ToList()
+    };
+
+    private void ApplyProject(SpecificationProject project)
+    {
+        CustomerBox.Text = project.Customer;
+        ProjectBox.Text = project.ProjectName;
+        ReferenceBox.Text = project.ReferenceNo;
+        PreparedByBox.Text = project.PreparedBy;
+        NotesBox.Text = project.Notes;
+        _lines.Clear();
+        foreach (var line in project.Lines) _lines.Add(line);
+        UpdateCount();
+    }
+
+    private void SaveProject_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog { Filter = "AFM 프로젝트 (*.afmspec.json)|*.afmspec.json", FileName = "AFM_Project.afmspec.json" };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(BuildProject(), new JsonSerializerOptions { WriteIndented = true }));
+            StatusText.Text = $"프로젝트 저장 완료: {dialog.FileName}";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "저장 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void OpenProject_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Filter = "AFM 프로젝트 (*.afmspec.json)|*.afmspec.json|JSON (*.json)|*.json" };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            var project = JsonSerializer.Deserialize<SpecificationProject>(File.ReadAllText(dialog.FileName))
+                ?? throw new InvalidDataException("프로젝트 파일을 읽을 수 없음");
+            ApplyProject(project);
+            StatusText.Text = $"프로젝트 열기 완료: {dialog.FileName}";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "열기 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private bool ValidateForExport()
+    {
+        if (string.IsNullOrWhiteSpace(CustomerBox.Text))
+        {
+            MessageBox.Show("고객사를 입력해야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        if (!_lines.Any(x => x.Included))
+        {
+            MessageBox.Show("최종 문서에 포함할 사양을 하나 이상 선택해야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        if (_lines.Any(x => x.Included && x.Quantity <= 0))
+        {
+            MessageBox.Show("선택된 항목의 수량은 0보다 커야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        return true;
+    }
+
+    private void ExportExcel_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateForExport()) return;
+        var dialog = new SaveFileDialog { Filter = "Excel 통합 문서 (*.xlsx)|*.xlsx", FileName = "AFM_Specification.xlsx" };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            DocumentExportService.ExportExcel(BuildProject(), dialog.FileName, _groupName, _equipmentName);
+            StatusText.Text = $"XLSX 출력 완료: {dialog.FileName}";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "XLSX 출력 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void ExportPdf_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ValidateForExport()) return;
+        var dialog = new SaveFileDialog { Filter = "PDF 문서 (*.pdf)|*.pdf", FileName = "AFM_Specification.pdf" };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            DocumentExportService.ExportPdf(BuildProject(), dialog.FileName, _groupName, _equipmentName);
+            StatusText.Text = $"PDF 출력 완료: {dialog.FileName}";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "PDF 출력 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void UpdateCount()
+    {
+        CountText.Text = $"선택 {_lines.Count(x => x.Included)} / 전체 {_lines.Count}";
+    }
+}
