@@ -85,6 +85,19 @@
        </DockPanel>
        <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="False"
         SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}" LoadingRow="PartsGrid_LoadingRow">
+        <DataGrid.RowStyle>
+         <Style TargetType="{x:Type DataGridRow}">
+          <Setter Property="Template">
+           <Setter.Value>
+            <ControlTemplate TargetType="{x:Type DataGridRow}">
+             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+              <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+             </Border>
+            </ControlTemplate>
+           </Setter.Value>
+          </Setter>
+         </Style>
+        </DataGrid.RowStyle>
         <DataGrid.Columns>
          <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100"/>
          <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"/>
