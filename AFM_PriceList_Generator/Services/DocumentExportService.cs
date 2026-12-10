@@ -95,7 +95,7 @@ public static class DocumentExportService
                         {
                             columns.ConstantColumn(28); columns.RelativeColumn(1.2f);
                             columns.RelativeColumn(1.2f); columns.RelativeColumn(2);
-                            columns.ConstantColumn(42); columns.RelativeColumn(2.2f);
+                            columns.RelativeColumn(3.2f); columns.ConstantColumn(42);
                         });
                         table.Header(header =>
                         {
