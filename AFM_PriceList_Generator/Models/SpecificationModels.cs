@@ -19,8 +19,7 @@ public sealed class EquipmentItem
 
 public sealed class SpecificationLine : INotifyPropertyChanged
 {
-    private bool _included;
-    private double _quantity = 1;
+    private double? _quantity;
 
     public int PartId { get; init; }
     public string PartNo { get; init; } = "";
@@ -32,19 +31,21 @@ public sealed class SpecificationLine : INotifyPropertyChanged
     public int SortOrder { get; init; }
 
     public bool IsFixed { get; init; }
-    public bool CanToggle => !IsFixed;
-
-    public bool Included
-    {
-        get => _included;
-        set { if (IsFixed && !value) return; if (_included == value) return; _included = value; OnPropertyChanged(); }
-    }
-
-    public double Quantity
+    public double? Quantity
     {
         get => _quantity;
-        set { if (IsFixed || _quantity == value) return; _quantity = value < 0 ? 0 : value; OnPropertyChanged(); }
+        set
+        {
+            if (IsFixed || _quantity == value) return;
+            _quantity = value.HasValue && value.Value <= 0 ? null : value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Included));
+        }
     }
+
+    public bool Included => IsFixed || (Quantity.HasValue && Quantity.Value > 0);
+
+    public void SetInitialQuantity(double? value) => _quantity = value;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? name = null) =>
