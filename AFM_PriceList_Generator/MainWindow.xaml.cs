@@ -155,6 +155,8 @@ public partial class MainWindow : Window
         _lines.Clear();
         foreach (var line in project.Lines)
         {
+            if (line.IsFixed || string.Equals(line.SelectionCode, "v", StringComparison.OrdinalIgnoreCase))
+                line.SetInitialQuantity(null);
             line.PropertyChanged += (_, _) => UpdateCount();
             _lines.Add(line);
         }
@@ -199,7 +201,7 @@ public partial class MainWindow : Window
             MessageBox.Show("최종 문서에 포함할 사양을 하나 이상 선택해야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
-        if (_lines.Any(x => x.Included && (!x.Quantity.HasValue || x.Quantity.Value <= 0)))
+        if (_lines.Any(x => x.Included && !x.IsFixed && (!x.Quantity.HasValue || x.Quantity.Value <= 0)))
         {
             MessageBox.Show("선택된 항목의 수량은 0보다 커야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
