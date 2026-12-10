@@ -215,9 +215,10 @@ public partial class MainWindow : Window
 
     private void PartsGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
     {
-        var index = e.Row.GetIndex();
+        var index = _lines.IndexOf(e.Row.Item as SpecificationLine);
         var hasCategoryBoundary = index > 0
-            && _lines[index - 1].CategoryLabel != _lines[index].CategoryLabel;
+            && index < _lines.Count
+            && !string.Equals(_lines[index - 1].CategoryLabel, _lines[index].CategoryLabel, StringComparison.Ordinal);
 
         e.Row.BorderBrush = new System.Windows.Media.SolidColorBrush(
             System.Windows.Media.Color.FromRgb(156, 163, 175));
