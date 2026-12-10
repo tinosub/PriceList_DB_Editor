@@ -1,0 +1,39 @@
+﻿<Window x:Class="PriceListTool.Views.HistoryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        xmlns:views="clr-namespace:PriceListTool.Views"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        Background="#F3F5F8"
+        Title="변경 이력" Height="440" Width="900"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" x:Name="TitleText" FontWeight="SemiBold" Margin="4,4,4,8" FontSize="14"/>
+        <Border Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      views:GridNumbering.Enabled="True">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="No." Width="0.4*" MinWidth="44" CellTemplate="{StaticResource RowNoTemplate}"/>
+                    <DataGridTextColumn Header="시각" Binding="{Binding ChangedAt, Mode=OneWay}" Width="1.3*" MinWidth="110"
+                                        ElementStyle="{StaticResource WrapText}"/>
+                    <DataGridTextColumn Header="항목" Binding="{Binding FieldName, Mode=OneWay}" Width="0.9*" MinWidth="70"
+                                        ElementStyle="{StaticResource WrapText}"/>
+                    <DataGridTextColumn Header="이전 값" Binding="{Binding OldValue, Mode=OneWay}" Width="2.2*" MinWidth="80"
+                                        ElementStyle="{StaticResource WrapText}"/>
+                    <DataGridTextColumn Header="변경 후 값" Binding="{Binding NewValue, Mode=OneWay}" Width="2.2*" MinWidth="80"
+                                        ElementStyle="{StaticResource WrapText}"/>
+                    <DataGridTemplateColumn Header="작업" Width="2*" MinWidth="250">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="이 시점으로 복원" Click="OnRestoreClick" Tag="{Binding}"/>
+                                    <Button Content="삭제" Click="OnDeleteClick" Tag="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</Window>

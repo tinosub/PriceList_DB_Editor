@@ -1,0 +1,88 @@
+﻿<Window x:Class="PriceListTool.Views.EquipmentEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        xmlns:views="clr-namespace:PriceListTool.Views"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        Background="#F3F5F8"
+        Title="장비 / 부품 편집" Height="680" Width="1040" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="닫기" Width="90" Click="OnClose"/>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionHeader}">
+            <Run Text="파트 그룹: "/><Run Text="{Binding SelectedGroup.Name, Mode=OneWay}"/>
+        </TextBlock>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="2.2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 장비 -->
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                        <TextBlock Text="장비 목록" Style="{StaticResource SectionHeader}"/>
+                        <Button Content="+ 신규 장비" Command="{Binding AddEquipmentCommand}" VerticalAlignment="Center"/>
+                        <Button Content="선택 장비 삭제" Command="{Binding DeleteEquipmentCommand}" CommandParameter="{Binding SelectedItem, ElementName=EquipGrid}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <DataGrid x:Name="EquipGrid" ItemsSource="{Binding Equipments}" AutoGenerateColumns="False"
+                              CanUserAddRows="False" IsReadOnly="True" views:GridNumbering.Enabled="True">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="No." Width="0.4*" MinWidth="44" CellTemplate="{StaticResource RowNoTemplate}"/>
+                            <DataGridTextColumn Header="장비" Binding="{Binding Name, Mode=OneWay}" Width="2*" MinWidth="80"
+                                                ElementStyle="{StaticResource WrapText}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+            <!-- 부품 -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <TextBox DockPanel.Dock="Right" Width="220" VerticalAlignment="Center"
+                                 ui:ControlHelper.PlaceholderText="품번/품명/카테고리 검색"
+                                 ui:TextBoxHelper.IsDeleteButtonVisible="True"
+                                 Text="{Binding EditorPartsFilterText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="부품 목록 (더블클릭: 수정)" Style="{StaticResource SectionHeader}"/>
+                            <Button Content="+ 신규 부품" Command="{Binding AddPartCommand}" VerticalAlignment="Center"/>
+                            <Button Content="선택 부품 삭제" Command="{Binding DeletePartFromAllPartsCommand}" CommandParameter="{Binding SelectedItem, ElementName=PartsGrid}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DataGrid x:Name="PartsGrid" ItemsSource="{Binding EditorParts}" AutoGenerateColumns="False"
+                              CanUserAddRows="False" IsReadOnly="True" views:GridNumbering.Enabled="True"
+                              MouseDoubleClick="OnPartDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="No." Width="0.4*" MinWidth="44" CellTemplate="{StaticResource RowNoTemplate}"/>
+                            <DataGridTextColumn Header="구분" Binding="{Binding GroupDisplay, Mode=OneWay}" Width="0.8*" MinWidth="56"
+                                                ElementStyle="{StaticResource WrapText}"/>
+                            <DataGridTextColumn Header="카테고리" Binding="{Binding Category, Mode=OneWay}" Width="1.4*" MinWidth="80"
+                                                ElementStyle="{StaticResource WrapText}"/>
+                            <DataGridTextColumn Header="품번" Binding="{Binding PartNo, Mode=OneWay}" Width="1*" MinWidth="72">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource WrapText}">
+                                        <Setter Property="Foreground" Value="{Binding TitleBrush}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="품명" Binding="{Binding PartName, Mode=OneWay}" Width="3*" MinWidth="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource WrapText}">
+                                        <Setter Property="Foreground" Value="{Binding TitleBrush}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

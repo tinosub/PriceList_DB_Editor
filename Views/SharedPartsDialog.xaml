@@ -1,0 +1,28 @@
+﻿<Window x:Class="PriceListTool.Views.SharedPartsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        xmlns:views="clr-namespace:PriceListTool.Views"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        Background="#F3F5F8"
+        Title="이 블록을 공유하는 부품" Height="400" Width="720" MinWidth="420"
+        ShowInTaskbar="False">
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" x:Name="TitleText" FontWeight="SemiBold" Margin="4,4,4,8" FontSize="14"
+                   TextWrapping="Wrap"/>
+        <Border Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      views:GridNumbering.Enabled="True">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="No." Width="0.4*" MinWidth="44" CellTemplate="{StaticResource RowNoTemplate}"/>
+                    <DataGridTextColumn Header="구분" Binding="{Binding PartKind, Mode=OneWay}" Width="1*" MinWidth="60"
+                                        ElementStyle="{StaticResource WrapText}"/>
+                    <DataGridTextColumn Header="품번" Binding="{Binding PartNo, Mode=OneWay}" Width="1.2*" MinWidth="72"
+                                        ElementStyle="{StaticResource WrapText}"/>
+                    <DataGridTextColumn Header="품명" Binding="{Binding PartName, Mode=OneWay}" Width="3*" MinWidth="120"
+                                        ElementStyle="{StaticResource WrapText}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</Window>

@@ -1,0 +1,235 @@
+﻿<Application x:Class="PriceListTool.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:views="clr-namespace:PriceListTool.Views"
+             StartupUri="Views/MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemeResources/>
+                <ui:XamlControlsResources/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+            <!-- ============ 버튼: flat ============ -->
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Background" Value="#F1F3F5"/>
+                <Setter Property="Foreground" Value="#1F2937"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Padding" Value="12,5"/>
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="MinWidth" Value="0"/>
+                <Setter Property="MinHeight" Value="0"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5"
+                                    Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center" RecognizesAccessKey="True"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#E3E7EC"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#D3D9E0"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="SectionHeader" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Margin" Value="4,6,8,6"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+
+            <!-- 셀 안 텍스트: 열 폭에 맞춰 줄바꿈 -->
+            <Style x:Key="WrapText" TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+
+            <!-- 카드형 영역 (얇은 회색 선) -->
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="BorderBrush" Value="#E5E7EB"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="6"/>
+                <Setter Property="Padding" Value="10"/>
+                <Setter Property="Margin" Value="3"/>
+            </Style>
+
+            <!-- ============ DataGrid: flat (가로줄 + 세로줄 모두 약한 회색) ============ -->
+            <Style x:Key="HeaderGripper" TargetType="Thumb">
+                <Setter Property="Width" Value="10"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Cursor" Value="SizeWE"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Thumb">
+                            <Border Background="{TemplateBinding Background}"/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="FlatColumnHeader" TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="#F8F9FB"/>
+                <Setter Property="Foreground" Value="#4B5563"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="BorderBrush" Value="#E3E6EA"/>
+                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                <Setter Property="Padding" Value="8,5,4,5"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="MinHeight" Value="30"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridColumnHeader">
+                            <Grid>
+                                <Border x:Name="HeaderBd" Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                    <DockPanel Margin="{TemplateBinding Padding}" LastChildFill="True">
+                                        <Button x:Name="FilterButton" DockPanel.Dock="Right"
+                                                views:GridNumbering.IsFilterButton="True"
+                                                Content="▾" FontSize="11" Padding="5,0" Margin="2,0,0,0" VerticalAlignment="Center"
+                                                Background="Transparent" Foreground="#9CA3AF"
+                                                ToolTip="필터 / 정렬"
+                                                Visibility="{Binding Column.(views:GridNumbering.HasFilter), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                        <TextBlock x:Name="SortGlyph" DockPanel.Dock="Right" Margin="4,0,0,0"
+                                                   FontSize="9" Foreground="#2563EB" VerticalAlignment="Center"/>
+                                        <ContentPresenter VerticalAlignment="Center"
+                                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          RecognizesAccessKey="True"
+                                                          TextElement.Foreground="{TemplateBinding Foreground}">
+                                            <!-- 열이 좁아지면 제목을 줄바꿈 (헤더 높이는 자동으로 커짐) -->
+                                            <ContentPresenter.Resources>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                                    <Setter Property="TextTrimming" Value="None"/>
+                                                </Style>
+                                            </ContentPresenter.Resources>
+                                        </ContentPresenter>
+                                    </DockPanel>
+                                </Border>
+                                <Thumb x:Name="ResizeLeftGrip" views:GridNumbering.ResizeSide="Left" HorizontalAlignment="Left" Style="{StaticResource HeaderGripper}"/>
+                                <Thumb x:Name="ResizeRightGrip" views:GridNumbering.ResizeSide="Right" HorizontalAlignment="Right" Style="{StaticResource HeaderGripper}"/>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="SortDirection" Value="Ascending">
+                                    <Setter TargetName="SortGlyph" Property="Text" Value="▲"/>
+                                </Trigger>
+                                <Trigger Property="SortDirection" Value="Descending">
+                                    <Setter TargetName="SortGlyph" Property="Text" Value="▼"/>
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Column.(views:GridNumbering.IsFiltered), RelativeSource={RelativeSource Self}}" Value="True">
+                                    <Setter TargetName="FilterButton" Property="Foreground" Value="#2563EB"/>
+                                    <Setter TargetName="FilterButton" Property="Background" Value="#E3EEFC"/>
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="HeaderBd" Property="Background" Value="#EEF1F5"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="FlatCell" TargetType="DataGridCell">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#1F2937"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridCell">
+                            <!-- 오른쪽 선 = 세로줄 -->
+                            <Border Background="{TemplateBinding Background}" BorderBrush="#E3E6EA" BorderThickness="0,0,1,0"
+                                    Padding="8,4" SnapsToDevicePixels="True">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="FlatRow" TargetType="DataGridRow">
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="Foreground" Value="#1F2937"/>
+                <Setter Property="MinHeight" Value="30"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridRow">
+                            <!-- 아래 선 = 가로줄 -->
+                            <Border x:Name="DGR_Border" Background="{TemplateBinding Background}"
+                                    BorderBrush="#E3E6EA" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
+                                <SelectiveScrollingGrid>
+                                    <SelectiveScrollingGrid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </SelectiveScrollingGrid.ColumnDefinitions>
+                                    <SelectiveScrollingGrid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </SelectiveScrollingGrid.RowDefinitions>
+                                    <DataGridCellsPresenter Grid.Column="1"
+                                                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                    <DataGridDetailsPresenter Grid.Column="1" Grid.Row="1"
+                                                              Visibility="{TemplateBinding DetailsVisibility}"/>
+                                </SelectiveScrollingGrid>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#F5F8FB"/>
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="#E3EEFC"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="BorderBrush" Value="#D9DDE3"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="GridLinesVisibility" Value="None"/>
+                <Setter Property="HeadersVisibility" Value="Column"/>
+                <Setter Property="RowHeaderWidth" Value="0"/>
+                <Setter Property="CanUserResizeRows" Value="False"/>
+                <Setter Property="SelectionMode" Value="Single"/>
+                <Setter Property="SelectionUnit" Value="FullRow"/>
+                <Setter Property="ColumnHeaderStyle" Value="{StaticResource FlatColumnHeader}"/>
+                <Setter Property="CellStyle" Value="{StaticResource FlatCell}"/>
+                <Setter Property="RowStyle" Value="{StaticResource FlatRow}"/>
+                <!-- 모든 DataGrid 공통: 열 폭 드래그 조절 / 고정 번호 / 열 필터 (각 화면에 따로 지정하지 않아도 항상 적용) -->
+                <Setter Property="CanUserResizeColumns" Value="True"/>
+                <Setter Property="views:GridNumbering.Enabled" Value="True"/>
+            </Style>
+
+            <!-- 넘버링 열: 행에 고정된 번호 (GridNumbering이 DataGridRow.Header에 넣어줌) -->
+            <DataTemplate x:Key="RowNoTemplate">
+                <TextBlock Text="{Binding Header, RelativeSource={RelativeSource AncestorType=DataGridRow}}"
+                           Foreground="#9CA3AF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

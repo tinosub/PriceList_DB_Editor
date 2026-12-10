@@ -1,0 +1,125 @@
+﻿<Window x:Class="PriceListTool.Views.AddPartDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        Title="신규 부품 추가" Height="820" Width="660" MinWidth="560" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="OkButton" Content="추가" MinWidth="80" Margin="4" Click="OnOk"/>
+            <Button Content="취소" MinWidth="80" Margin="4" Click="OnCancel"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0">
+            <TextBlock Text="구분" FontWeight="SemiBold"/>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,14">
+                <RadioButton x:Name="SystemRadio" Content="System 부품" MinWidth="0" IsChecked="True" GroupName="kind"
+                             Checked="OnKindChanged" Margin="0,0,16,0"/>
+                <RadioButton x:Name="CantileverRadio" Content="Cantilever 부품" MinWidth="0" GroupName="kind" Checked="OnKindChanged"/>
+            </StackPanel>
+
+            <TextBlock Text="카테고리 (System: 참고용 기본값 / Cantilever: Mode) - 기존 목록에서 고르거나 새로 입력" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <ComboBox x:Name="CategoryBox" Margin="0,6,0,14" IsEditable="True" HorizontalAlignment="Stretch"/>
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="품번 (Part No.)" FontWeight="SemiBold"/>
+                <TextBlock x:Name="PartNoWarn" Text="이미 있는 품번입니다." Foreground="Red" FontWeight="SemiBold"
+                           Margin="10,0,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+            <TextBox x:Name="PartNoBox" Margin="0,6,0,14" KeyDown="OnPartNoKeyDown" TextChanged="OnPartNoTextChanged"
+                     ToolTip="품번 입력 후 Enter: 이미 있는 품번인지 확인하고 기존 정보를 불러옵니다"/>
+
+            <TextBlock Text="품명 (Part Name)" FontWeight="SemiBold"/>
+            <TextBox x:Name="PartNameBox" Margin="0,6,0,14"/>
+
+            <TextBlock Text="부품 구분 (타이틀 색상 - 모든 화면에 동일하게 적용)" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <WrapPanel Margin="0,6,0,14">
+                <RadioButton x:Name="DevRadio" Content="개발품" MinWidth="0" IsChecked="True" GroupName="tkind"
+                             Margin="0,0,16,0" Foreground="#000000" ToolTip="부품명 색상 #000000"/>
+                <RadioButton x:Name="PartialRadio" Content="부분 구매품" MinWidth="0" GroupName="tkind"
+                             Margin="0,0,16,0" Foreground="#00B050" ToolTip="부품명 색상 #00B050"/>
+                <RadioButton x:Name="PurchasedRadio" Content="구매품" MinWidth="0" GroupName="tkind"
+                             Foreground="#0070C0" ToolTip="부품명 색상 #0070C0"/>
+            </WrapPanel>
+
+            <StackPanel x:Name="CantileverExtPanel" Visibility="Collapsed">
+                <TextBlock Text="Type (예: Mounted / Unmounted)" FontWeight="SemiBold"/>
+                <TextBox x:Name="TypeBox" Margin="0,6,0,14"/>
+                <TextBlock Text="Glue" FontWeight="SemiBold"/>
+                <TextBox x:Name="GlueBox" Margin="0,6,0,14"/>
+                <TextBlock Text="Probe Qty" FontWeight="SemiBold"/>
+                <TextBox x:Name="ProbeQtyBox" Margin="0,6,0,14"/>
+            </StackPanel>
+
+            <!-- 상세 설명 (문구 블록) : '이 부품을 포함시킬 장비' 영역 위. 품명은 위에서 이미 입력하므로 제목 입력칸 없음 -->
+            <Border BorderBrush="#E5E7EB" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,0,0,14">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="+ Description Block 추가" Click="OnAddBlock"/>
+                        <TextBlock Text="상세 설명 (문구 블록)" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ItemsControl x:Name="BlockList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <Button DockPanel.Dock="Right" Content="삭제" Click="OnRemoveBlock" Tag="{Binding}"/>
+                                            <TextBlock Text="{Binding HeaderText, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="#374151"
+                                                       VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding PreviewText, Mode=OneWay}" TextWrapping="Wrap" MaxHeight="110"
+                                                   TextTrimming="CharacterEllipsis" Foreground="#4B5563" FontSize="12"/>
+                                        <TextBlock Text="{Binding SharedNote, Mode=OneWay}" Foreground="#C2410C" FontSize="11"
+                                                   TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <StackPanel x:Name="EquipmentPanel">
+                <TextBlock Text="이 부품을 포함시킬 장비 및 구성 구분 (장비마다 지정, 여러 개 가능)" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Foreground="Gray" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="기본수량구성: 최소 사양 장비를 구성하는 기본 수량 (견적서에 반드시 포함, 고객이 대체 품목 선택은 가능)"/>
+                <TextBlock Foreground="Gray" FontSize="11" TextWrapping="Wrap"
+                           Text="자유선택: 고객이 최종 pricelist에서 자유롭게 추가/제외"/>
+                <TextBlock Foreground="Gray" FontSize="11" TextWrapping="Wrap"
+                           Text="기본구성(변경불가): 품번 없는 기본 품목 (고객용 pricelist에 가격/선택 여부 미표시, 고객 변경 불가)"/>
+                <ItemsControl x:Name="EquipmentList" Margin="0,8,0,14">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="150"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0" Content="{Binding Name}" IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                          MinWidth="0" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Column="1" MinWidth="210" Margin="8,0,0,0" VerticalAlignment="Center"
+                                          SelectedIndex="{Binding SelectionKind, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsChecked}">
+                                    <ComboBoxItem Content="기본수량구성"/>
+                                    <ComboBoxItem Content="자유선택"/>
+                                    <ComboBoxItem Content="기본구성(변경불가)"/>
+                                </ComboBox>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding IsBasic, Converter={StaticResource BoolToVis}}"
+                                            IsEnabled="{Binding IsChecked}">
+                                    <TextBlock Text="수량" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBox Text="{Binding QtyText, UpdateSourceTrigger=PropertyChanged}" Width="56"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
