@@ -97,18 +97,18 @@ public static class DocumentExportService
                         {
                             columns.ConstantColumn(28); columns.RelativeColumn(1.2f);
                             columns.RelativeColumn(1.2f); columns.RelativeColumn(2);
-                            columns.RelativeColumn(1.2f); columns.ConstantColumn(42);
+                            columns.RelativeColumn(1.2f); columns.ConstantColumn(42); columns.RelativeColumn(2.2f);
                         });
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "No.", "Category", "Part No.", "Part Name", "Selection", "Qty" })
+                            foreach (var title in new[] { "No.", "Category", "Part No.", "Part Name", "Selection", "Qty", "Description" })
                                 header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(title).Bold();
                         });
                         var index = 1;
                         foreach (var item in lines)
                         {
                             var values = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
-                                item.PartNo, item.PartName, item.SelectionCode, item.Quantity.ToString("0.##") };
+                                item.PartNo, item.PartName, item.SelectionCode, item.Quantity.ToString("0.##"), item.Description };
                             foreach (var value in values)
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
                         }
