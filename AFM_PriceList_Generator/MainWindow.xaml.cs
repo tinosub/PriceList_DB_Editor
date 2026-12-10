@@ -17,6 +17,22 @@ public partial class MainWindow : Window
     private string _groupName = "";
     private string _equipmentName = "";
 
+    private int? _currentEquipmentId;
+    private readonly Dictionary<int, List<SpecificationLine>> _equipmentLines = new();
+    private readonly Stack<Dictionary<int, Dictionary<int, double?>>> _undoStack = new();
+    private Dictionary<int, Dictionary<int, double?>> _lastState = new();
+    private bool _suspendHistory;
+
+    private string AutosavePath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "AFMSpecificationTool", "autosave.json");
+
+    private sealed class AutosaveState
+    {
+        public string DatabasePath { get; set; } = "";
+        public Dictionary<int, List<SpecificationLine>> EquipmentLines { get; set; } = new();
+    }
+
     public MainWindow()
     {
         InitializeComponent();
