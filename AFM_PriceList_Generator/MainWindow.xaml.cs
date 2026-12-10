@@ -2,6 +2,7 @@ using AFMSpecificationTool.Models;
 using AFMSpecificationTool.Services;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -13,6 +14,8 @@ public partial class MainWindow : Window
 {
     private readonly SourceDbService _source = new();
     private readonly ObservableCollection<SpecificationLine> _lines = new();
+    private readonly ICollectionView _linesView;
+    private bool _showSelectedOnly;
     private string _databasePath = "";
     private string _groupName = "";
     private string _equipmentName = "";
@@ -36,7 +39,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        PartsGrid.ItemsSource = _lines;
+        _linesView = System.Windows.Data.CollectionViewSource.GetDefaultView(_lines);
+        _linesView.Filter = item => !_showSelectedOnly || item is SpecificationLine line && line.HasQuantity;
+        PartsGrid.ItemsSource = _linesView;
         foreach (var line in _lines) line.PropertyChanged += (_, _) => UpdateCount();
         TryConnectDefaultDatabase();
         UpdateCount();
@@ -254,7 +259,13 @@ public partial class MainWindow : Window
 
     private void PartsGrid_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Z && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        if (e.Key == Key.Enter)
+        {
+            PartsGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true);
+            PartsGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Z && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
             UndoLastChange();
             e.Handled = true;
@@ -369,8 +380,22 @@ public partial class MainWindow : Window
         return null;
     }
 
+    private void ToggleSelectedOnly_Click(object sender, RoutedEventArgs e)
+    {
+        _showSelectedOnly = !_showSelectedOnly;
+        SelectedOnlyButton.Content = _showSelectedOnly ? "전체보기" : "선택한 항목만 보기";
+        _linesView.Refresh();
+    }
+
+    private void ClearQuantity_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is SpecificationLine line && !line.IsFixed)
+            line.Quantity = null;
+    }
+
     private void UpdateCount()
     {
         CountText.Text = $"최종 목록 {_lines.Count(x => x.Included)} / 전체 {_lines.Count}";
+        _linesView.Refresh();
     }
 }
