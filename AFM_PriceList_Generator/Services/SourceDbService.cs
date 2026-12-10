@@ -1,3 +1,4 @@
+using System.IO;
 using AFMSpecificationTool.Models;
 using Microsoft.Data.Sqlite;
 
