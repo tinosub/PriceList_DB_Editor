@@ -78,12 +78,11 @@
       <DockPanel>
        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-         <Button Content="전체 선택" Click="SelectAll_Click"/>
-         <Button Content="선택 해제" Click="ClearSelection_Click"/>
+         <Button Content="초기화" Click="ResetSelection_Click"/>
         </StackPanel>
         <TextBlock Text="고객 사양 선택" Style="{StaticResource SectionHeader}"/>
        </DockPanel>
-       <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="False"
+       <DataGrid x:Name="PartsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" IsReadOnly="False" PreviewKeyDown="PartsGrid_PreviewKeyDown"
         SelectionMode="Single" SelectionUnit="FullRow" ItemsSource="{Binding}" LoadingRow="PartsGrid_LoadingRow">
         <DataGrid.RowStyle>
          <Style TargetType="{x:Type DataGridRow}">
@@ -98,6 +97,18 @@
           </Setter>
          </Style>
         </DataGrid.RowStyle>
+        <DataGrid.ColumnHeaderStyle>
+         <Style TargetType="{x:Type DataGridColumnHeader}">
+          <Setter Property="Background" Value="#F3F4F6"/>
+          <Setter Property="Foreground" Value="#374151"/>
+          <Setter Property="FontWeight" Value="SemiBold"/>
+          <Setter Property="Padding" Value="8,6"/>
+          <Setter Property="BorderBrush" Value="#D1D5DB"/>
+          <Setter Property="BorderThickness" Value="0,0,0,1"/>
+          <Setter Property="HorizontalContentAlignment" Value="Left"/>
+          <Setter Property="VerticalContentAlignment" Value="Center"/>
+         </Style>
+        </DataGrid.ColumnHeaderStyle>
         <DataGrid.Columns>
          <DataGridTextColumn Header="카테고리" Binding="{Binding CategoryLabel}" IsReadOnly="True" Width="1.2*" MinWidth="100">
           <DataGridTextColumn.CellStyle>
@@ -118,7 +129,22 @@
          <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"/>
          <DataGridTemplateColumn Header="수량" Width="80">
           <DataGridTemplateColumn.CellTemplate><DataTemplate>
-           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent"/>
+           <TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent">
+            <TextBox.Style>
+             <Style TargetType="{x:Type TextBox}">
+              <Setter Property="Foreground" Value="#111827"/>
+              <Setter Property="FontWeight" Value="Normal"/>
+              <Style.Triggers>
+               <DataTrigger Binding="{Binding SelectionCode}" Value="1">
+                <Setter Property="FontWeight" Value="Bold"/>
+               </DataTrigger>
+               <DataTrigger Binding="{Binding SelectionCode}" Value="0">
+                <Setter Property="Foreground" Value="#2563EB"/>
+               </DataTrigger>
+              </Style.Triggers>
+             </Style>
+            </TextBox.Style>
+           </TextBox>
           </DataTemplate></DataGridTemplateColumn.CellTemplate>
           <DataGridTemplateColumn.CellStyle>
            <Style TargetType="{x:Type DataGridCell}">
