@@ -213,17 +213,18 @@ public partial class NoteWindow : Window
     {
         var dialog = new Window
         {
-            Title = title, Width = 420, Height = 135, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Title = title, Width = 420, Height = 135, FontSize = 11,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ResizeMode = ResizeMode.NoResize, Owner = Application.Current.MainWindow,
             WindowStyle = WindowStyle.ToolWindow
         };
         var panel = new DockPanel { Margin = new Thickness(10) };
-        var input = new TextBox { Text = initialValue, Margin = new Thickness(0, 5, 0, 10), Height = 26 };
+        var input = new TextBox { Text = initialValue, FontSize = 11, Margin = new Thickness(0, 5, 0, 10), Height = 26 };
         DockPanel.SetDock(input, Dock.Top);
         panel.Children.Add(input);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var ok = new Button { Content = "Insert", IsDefault = true, Width = 70, Margin = new Thickness(4) };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, Width = 70, Margin = new Thickness(4) };
+        var ok = new Button { Content = "Insert", FontSize = 11, IsDefault = true, Width = 70, Margin = new Thickness(4) };
+        var cancel = new Button { Content = "Cancel", FontSize = 11, IsCancel = true, Width = 70, Margin = new Thickness(4) };
         buttons.Children.Add(ok); buttons.Children.Add(cancel);
         DockPanel.SetDock(buttons, Dock.Bottom);
         panel.Children.Add(buttons);
