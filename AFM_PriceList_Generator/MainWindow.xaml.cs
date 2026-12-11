@@ -484,7 +484,7 @@ public partial class MainWindow : Window
     {
         var index = PartsGrid.ItemContainerGenerator.IndexFromContainer(e.Row);
         var hasCategoryBoundary = index > 0
-            && index < _linesView.Cast<SpecificationLine>().Count()
+            && index < PartsGrid.Items.Count
             && !string.Equals(
                 ((SpecificationLine)_linesView.GetItemAt(index - 1)).CategoryLabel,
                 ((SpecificationLine)_linesView.GetItemAt(index)).CategoryLabel,
