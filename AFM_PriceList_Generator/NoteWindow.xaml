@@ -10,6 +10,9 @@
   <Style TargetType="{x:Type TextBlock}">
    <Setter Property="FontSize" Value="11"/>
   </Style>
+  <Style TargetType="{x:Type ToolTip}">
+   <Setter Property="FontSize" Value="11"/>
+  </Style>
  </Window.Resources>
  <Grid Margin="10">
   <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="145"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
