@@ -82,7 +82,7 @@ public partial class MainWindow : Window
 
     private void ConnectDatabase_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Title = "기준 가격 DB 선택", Filter = "SQLite DB (*.db;*.sqlite)|*.db;*.sqlite|모든 파일 (*.*)|*.*" };
+        var dialog = new OpenFileDialog { Title = "Select Price Database", Filter = "SQLite DB (*.db;*.sqlite)|*.db;*.sqlite|All Files (*.*)|*.*" };
         if (dialog.ShowDialog() == true) LoadDatabase(dialog.FileName, true);
     }
 
@@ -96,13 +96,13 @@ public partial class MainWindow : Window
             GroupCombo.SelectedIndex = -1;
             EquipmentCombo.ItemsSource = null;
             _lines.Clear();
-            StatusText.Text = $"읽기 전용 DB 연결: {_databasePath}";
-            if (report) MessageBox.Show("기준 DB 연결 완료. 원본 DB는 읽기 전용으로 열림.", "DB 연결", MessageBoxButton.OK, MessageBoxImage.Information);
+            StatusText.Text = $"Connected to read-only database: {_databasePath}";
+            if (report) MessageBox.Show("Database connected. The source database is open in read-only mode.", "Database Connection", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            StatusText.Text = "기준 DB 연결 실패";
-            MessageBox.Show(ex.Message, "DB 연결 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+            StatusText.Text = "Database connection failed";
+            MessageBox.Show(ex.Message, "Database Connection Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -114,7 +114,7 @@ public partial class MainWindow : Window
         EquipmentCombo.SelectedIndex = -1;
         _lines.Clear();
         _equipmentName = "";
-        EquipmentSummary.Text = "장비 미선택";
+        EquipmentSummary.Text = "No equipment selected";
         UpdateCount();
     }
 
@@ -134,7 +134,7 @@ public partial class MainWindow : Window
         RefreshCategoryTabs();
         _lastState = CaptureState();
         EquipmentSummary.Text = $"{_groupName} / {_equipmentName}";
-        StatusText.Text = $"장비 목록 로드 완료: {items.Count}개 항목";
+        StatusText.Text = $"Loaded equipment list: {items.Count} items";
         UpdateCount();
     }
 
@@ -201,7 +201,7 @@ public partial class MainWindow : Window
         if (_noteWindow is not null) _noteWindow.SetNote(_noteMarkdown, _noteAttachments);
         _groupName = project.GroupName;
         _equipmentName = project.EquipmentName;
-        EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "장비 미선택" : $"{_groupName} / {_equipmentName}";
+        EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "No equipment selected" : $"{_groupName} / {_equipmentName}";
         _lines.Clear();
         foreach (var line in project.Lines)
         {
@@ -216,7 +216,7 @@ public partial class MainWindow : Window
 
     private void SaveProject_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new SaveFileDialog { Filter = "AFM 프로젝트 (*.afmspec.json)|*.afmspec.json", FileName = "AFM_Project.afmspec.json" };
+        var dialog = new SaveFileDialog { Filter = "AFM 프로젝트 (*.afmspec.json)|*.afmspec.json", FileName = "ParkSystems_Project.afmspec.json" };
         if (dialog.ShowDialog() != true) return;
         try
         {
@@ -224,9 +224,9 @@ public partial class MainWindow : Window
             SaveNoteAttachments(dialog.FileName, project.NoteAttachments);
             File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(project, new JsonSerializerOptions { WriteIndented = true }));
             _projectFilePath = dialog.FileName;
-            StatusText.Text = $"프로젝트 저장 완료: {dialog.FileName}";
+            StatusText.Text = $"Project saved: {dialog.FileName}";
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "저장 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Save Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private void OpenProject_Click(object sender, RoutedEventArgs e)
@@ -236,29 +236,29 @@ public partial class MainWindow : Window
         try
         {
             var project = JsonSerializer.Deserialize<SpecificationProject>(File.ReadAllText(dialog.FileName))
-                ?? throw new InvalidDataException("프로젝트 파일을 읽을 수 없음");
+                ?? throw new InvalidDataException("The project file could not be read.");
             _projectFilePath = dialog.FileName;
             ApplyProject(project);
-            StatusText.Text = $"프로젝트 열기 완료: {dialog.FileName}";
+            StatusText.Text = $"Project opened: {dialog.FileName}";
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "열기 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Open Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private bool ValidateForExport()
     {
         if (IncludeCustomerCheck.IsChecked == true && string.IsNullOrWhiteSpace(CustomerBox.Text))
         {
-            MessageBox.Show("고객사를 입력해야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Enter a customer name before exporting.", "Input Required", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
         if (!_lines.Any(x => x.Included))
         {
-            MessageBox.Show("최종 문서에 포함할 사양을 하나 이상 선택해야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Select at least one item to include in the final document.", "Input Required", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
         if (_lines.Any(x => x.Included && !x.IsFixed && (!x.Quantity.HasValue || x.Quantity.Value <= 0)))
         {
-            MessageBox.Show("선택된 항목의 수량은 0보다 커야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("The quantity of each selected item must be greater than zero.", "Input Required", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
         return true;
@@ -267,32 +267,32 @@ public partial class MainWindow : Window
     private void ExportExcel_Click(object sender, RoutedEventArgs e)
     {
         if (!ValidateForExport()) return;
-        var dialog = new SaveFileDialog { Filter = "Excel 통합 문서 (*.xlsx)|*.xlsx", FileName = "AFM_Specification.xlsx" };
+        var dialog = new SaveFileDialog { Filter = "Excel 통합 문서 (*.xlsx)|*.xlsx", FileName = "ParkSystems_PriceList.xlsx" };
         if (dialog.ShowDialog() != true) return;
         try
         {
             DocumentExportService.ExportExcel(BuildProject(), dialog.FileName, _groupName, _equipmentName);
-            StatusText.Text = $"XLSX 출력 완료: {dialog.FileName}";
+            StatusText.Text = $"XLSX export completed: {dialog.FileName}";
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "XLSX 출력 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "XLSX Export Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private void ExportPdf_Click(object sender, RoutedEventArgs e)
     {
         if (!ValidateForExport()) return;
-        var dialog = new SaveFileDialog { Filter = "PDF 문서 (*.pdf)|*.pdf", FileName = "AFM_Specification.pdf" };
+        var dialog = new SaveFileDialog { Filter = "PDF 문서 (*.pdf)|*.pdf", FileName = "ParkSystems_PriceList.pdf" };
         if (dialog.ShowDialog() != true) return;
         try
         {
             DocumentExportService.ExportPdf(BuildProject(), dialog.FileName, _groupName, _equipmentName);
-            StatusText.Text = $"PDF 출력 완료: {dialog.FileName}";
+            StatusText.Text = $"PDF export completed: {dialog.FileName}";
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "PDF 출력 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "PDF Export Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private void ResetSelection_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show("입력한 수량이 초기화됩니다.", "초기화 확인",
+        if (MessageBox.Show("All editable quantities will be reset.", "Confirm Reset",
             MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
@@ -342,7 +342,7 @@ public partial class MainWindow : Window
         if (e.Key == Key.Delete && editor is null)
         {
             var cell = FindVisualParent<DataGridCell>(e.OriginalSource as DependencyObject);
-            if (cell?.Column.Header?.ToString() == "수량"
+            if (cell?.Column.Header?.ToString() == "Qty"
                 && cell.DataContext is SpecificationLine line
                 && !line.IsFixed)
             {
@@ -417,7 +417,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"자동 저장 실패: {ex.Message}";
+            StatusText.Text = $"Autosave failed: {ex.Message}";
         }
     }
 
@@ -522,7 +522,7 @@ public partial class MainWindow : Window
             QueueFilterRefresh();
         }
 
-        if (cell?.Column.Header?.ToString() != "수량"
+        if (cell?.Column.Header?.ToString() != "Qty"
             || cell.DataContext is not SpecificationLine line
             || line.IsFixed)
             return;
@@ -648,14 +648,14 @@ public partial class MainWindow : Window
             {
                 var tag = new Button
                 {
-                    Content = new TextBlock { Text = string.IsNullOrWhiteSpace(category) ? "미분류" : category, TextWrapping = TextWrapping.Wrap, MaxWidth = 450 },
+                    Content = new TextBlock { Text = string.IsNullOrWhiteSpace(category) ? "Uncategorized" : category, TextWrapping = TextWrapping.Wrap, MaxWidth = 450 },
                     Tag = category,
                     FontSize = 11,
                     Padding = new Thickness(10, 5, 10, 5),
                     Margin = new Thickness(0, 0, 6, 6),
                     MaxWidth = 480,
                     MinHeight = 28,
-                    ToolTip = string.IsNullOrWhiteSpace(category) ? "미분류" : category,
+                    ToolTip = string.IsNullOrWhiteSpace(category) ? "Uncategorized" : category,
                     BorderThickness = new Thickness(1),
                     BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(209, 213, 219)),
                     Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(243, 244, 246)),
@@ -734,7 +734,7 @@ public partial class MainWindow : Window
     private void ToggleSelectedOnly_Click(object sender, RoutedEventArgs e)
     {
         _showSelectedOnly = !_showSelectedOnly;
-        SelectedOnlyButton.Content = _showSelectedOnly ? "전체보기" : "선택한 항목만 보기";
+        SelectedOnlyButton.Content = _showSelectedOnly ? "Show All" : "Show Selected Only";
         _linesView.Refresh();
     }
 
@@ -767,6 +767,6 @@ public partial class MainWindow : Window
 
     private void UpdateCount()
     {
-        CountText.Text = $"최종 목록 {_lines.Count(x => x.Included)} / 전체 {_lines.Count}";
+        CountText.Text = $"Included {_lines.Count(x => x.Included)} / Total {_lines.Count}";
     }
 }
