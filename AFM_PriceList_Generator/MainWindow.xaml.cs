@@ -372,7 +372,9 @@ public partial class MainWindow : Window
     {
         ApplyFontScaleToTree(e.Row);
         Dispatcher.BeginInvoke(new Action(UpdateStickyCategory), System.Windows.Threading.DispatcherPriority.Loaded);
-        var index = _lines.IndexOf(e.Row.Item as SpecificationLine);
+        var index = e.Row.Item is SpecificationLine currentLine
+            ? _lines.IndexOf(currentLine)
+            : -1;
         var hasCategoryBoundary = index > 0
             && index < _lines.Count
             && !string.Equals(_lines[index - 1].CategoryLabel, _lines[index].CategoryLabel, StringComparison.Ordinal);
@@ -514,9 +516,14 @@ public partial class MainWindow : Window
         if (!visited.Add(element)) return;
         if (element is FrameworkElement frameworkElement)
         {
-            if (!_baseFontSizes.ContainsKey(frameworkElement))
-                _baseFontSizes[frameworkElement] = frameworkElement.FontSize / _fontScale;
-            frameworkElement.FontSize = _baseFontSizes[frameworkElement] * _fontScale;
+            var currentFontSize = GetFontSize(frameworkElement);
+            if (currentFontSize.HasValue)
+            {
+                if (!_baseFontSizes.ContainsKey(frameworkElement))
+                    _baseFontSizes[frameworkElement] = currentFontSize.Value / _fontScale;
+
+                SetFontSize(frameworkElement, _baseFontSizes[frameworkElement] * _fontScale);
+            }
         }
 
         if (element is System.Windows.Media.Visual || element is System.Windows.Media.Media3D.Visual3D)
@@ -528,6 +535,26 @@ public partial class MainWindow : Window
 
         foreach (var child in System.Windows.LogicalTreeHelper.GetChildren(element).OfType<DependencyObject>())
             ApplyFontScaleRecursive(child, visited);
+    }
+
+    private static double? GetFontSize(FrameworkElement element) => element switch
+    {
+        Control control => control.FontSize,
+        TextBlock textBlock => textBlock.FontSize,
+        _ => null
+    };
+
+    private static void SetFontSize(FrameworkElement element, double value)
+    {
+        switch (element)
+        {
+            case Control control:
+                control.FontSize = value;
+                break;
+            case TextBlock textBlock:
+                textBlock.FontSize = value;
+                break;
+        }
     }
 
     private static T? FindVisualChild<T>(DependencyObject? parent) where T : DependencyObject =>
