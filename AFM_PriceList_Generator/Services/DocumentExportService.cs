@@ -26,11 +26,6 @@ public static class DocumentExportService
         if (project.IncludeReferenceNo) { sheet.Cell("A4").Value = "Reference No."; sheet.Cell("B4").Value = project.ReferenceNo; }
         if (project.IncludePreparedBy) { sheet.Cell("D4").Value = "Prepared By"; sheet.Cell("E4").Value = project.PreparedBy; }
         if (project.IncludeGroupName) { sheet.Cell("A5").Value = "Product Group"; sheet.Cell("B5").Value = groupName; }
-        if (project.IncludeEquipmentName) { sheet.Cell("D5").Value = "Equipment"; sheet.Cell("E5").Value = equipmentName; }
-        if (project.IncludeDelivery) { sheet.Cell("A6").Value = "Delivery"; sheet.Cell("B6").Value = project.Delivery; }
-        if (project.IncludePayment) { sheet.Cell("D6").Value = "Payment"; sheet.Cell("E6").Value = project.Payment; }
-        if (project.IncludeWarrantPeriod) { sheet.Cell("A7").Value = "Warrant Period"; sheet.Cell("B7").Value = project.WarrantPeriod; }
-        if (project.IncludeValidity) { sheet.Cell("D7").Value = "Validity"; sheet.Cell("E7").Value = project.Validity; }
         sheet.Cell("A9").Value = "No.";
         sheet.Cell("B9").Value = "Category";
         sheet.Cell("C9").Value = "Part No.";
@@ -86,12 +81,7 @@ public static class DocumentExportService
                     if (project.IncludeProjectName) metadata.Add($"Project: {project.ProjectName}");
                     if (project.IncludeReferenceNo) metadata.Add($"Reference: {project.ReferenceNo}");
                     if (project.IncludeGroupName) metadata.Add($"Group: {groupName}");
-                    if (project.IncludeEquipmentName) metadata.Add($"Equipment: {equipmentName}");
                     if (project.IncludePreparedBy) metadata.Add($"Prepared by: {project.PreparedBy}");
-                    if (project.IncludeDelivery) metadata.Add($"Delivery: {project.Delivery}");
-                    if (project.IncludePayment) metadata.Add($"Payment: {project.Payment}");
-                    if (project.IncludeWarrantPeriod) metadata.Add($"Warrant Period: {project.WarrantPeriod}");
-                    if (project.IncludeValidity) metadata.Add($"Validity: {project.Validity}");
                     foreach (var metadataLine in metadata.Chunk(3))
                     {
                         col.Item().PaddingTop(4).Row(row =>
