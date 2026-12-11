@@ -38,7 +38,7 @@ public partial class NoteWindow : Window
     public void SetNote(string content, ObservableCollection<NoteAttachment> attachments)
     {
         _loading = true;
-        NoteEditor.Document = new FlowDocument();
+        NoteEditor.Document = new FlowDocument { FontSize = 11 };
         if (!string.IsNullOrWhiteSpace(content))
         {
             try
@@ -49,7 +49,7 @@ public partial class NoteWindow : Window
             }
             catch
             {
-                NoteEditor.Document = new FlowDocument(new Paragraph(new Run(content)));
+                NoteEditor.Document = new FlowDocument(new Paragraph(new Run(content))) { FontSize = 11 };
             }
         }
         if (NoteEditor.Document.Blocks.Count == 0)
@@ -136,35 +136,48 @@ public partial class NoteWindow : Window
         var list = (start.Parent as ListItem)?.Parent as List;
         if (list is not null)
         {
-            var paragraphs = list.ListItems.SelectMany(item => item.Blocks.OfType<Paragraph>()).ToList();
-            foreach (var paragraph in paragraphs)
-            {
-                list.ListItems.Remove((ListItem)paragraph.Parent);
-                NoteEditor.Document.Blocks.InsertBefore(list, paragraph);
-            }
+            var nextSibling = list.NextBlock;
+            var paragraphs = list.ListItems
+                .SelectMany(item => item.Blocks.OfType<Paragraph>().Select(paragraph => (Item: item, Paragraph: paragraph)))
+                .ToList();
+
             NoteEditor.Document.Blocks.Remove(list);
+            foreach (var entry in paragraphs)
+            {
+                entry.Item.Blocks.Remove(entry.Paragraph);
+                if (nextSibling is not null)
+                    NoteEditor.Document.Blocks.InsertBefore(nextSibling, entry.Paragraph);
+                else
+                    NoteEditor.Document.Blocks.Add(entry.Paragraph);
+            }
             return;
         }
 
         var selectedParagraphs = new List<Paragraph>();
         var current = GetParagraph(selection.Start) ?? start;
         var last = GetParagraph(selection.End) ?? current;
+        var collecting = false;
         foreach (var block in NoteEditor.Document.Blocks)
         {
-            if (block is Paragraph paragraph)
-            {
-                selectedParagraphs.Add(paragraph);
-                if (paragraph == last) break;
-            }
+            if (block is not Paragraph paragraph) continue;
+            if (paragraph == current) collecting = true;
+            if (collecting) selectedParagraphs.Add(paragraph);
+            if (paragraph == last && collecting) break;
         }
         if (selectedParagraphs.Count == 0) selectedParagraphs.Add(start);
+
+        var nextBlock = selectedParagraphs[^1].NextBlock;
         var bulletList = new List { MarkerStyle = TextMarkerStyle.Disc };
-        foreach (var paragraph in selectedParagraphs.ToList())
+        foreach (var paragraph in selectedParagraphs)
         {
             NoteEditor.Document.Blocks.Remove(paragraph);
             bulletList.ListItems.Add(new ListItem(paragraph));
         }
-        NoteEditor.Document.Blocks.InsertBefore(selectedParagraphs[0].Parent as Block ?? NoteEditor.Document.Blocks.LastBlock, bulletList);
+
+        if (nextBlock is not null)
+            NoteEditor.Document.Blocks.InsertBefore(nextBlock, bulletList);
+        else
+            NoteEditor.Document.Blocks.Add(bulletList);
     }
 
     private static Paragraph? GetParagraph(TextPointer pointer)
