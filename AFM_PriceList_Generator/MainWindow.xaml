@@ -48,7 +48,7 @@
       <Button Content="Document header" Click="OpenDocumentHeader_Click" Height="30" MinWidth="112" FontSize="11"/>
       <TextBlock x:Name="DocumentHeaderSummary" Margin="7,0,0,4" VerticalAlignment="Bottom" FontSize="9" Foreground="#9CA3AF"/>
      </StackPanel>
-    </Grid>rid>
+    </Grid>
    </Border>
    <Grid Grid.Row="1">
     <Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions>
