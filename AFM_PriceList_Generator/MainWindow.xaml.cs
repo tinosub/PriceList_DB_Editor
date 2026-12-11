@@ -313,21 +313,50 @@ public partial class MainWindow : Window
 
     private void PartsGrid_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        var editor = FindVisualParent<System.Windows.Controls.TextBox>(e.OriginalSource as DependencyObject);
+
+        if (e.Key == Key.Escape)
+        {
+            PartsGrid.CancelEdit(DataGridEditingUnit.Cell);
+            PartsGrid.CancelEdit(DataGridEditingUnit.Row);
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Enter)
         {
-            PartsGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell, true);
-            PartsGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true);
+            PartsGrid.CommitEdit(DataGridEditingUnit.Cell, true);
+            PartsGrid.CommitEdit(DataGridEditingUnit.Row, true);
+            QueueFilterRefresh();
             e.Handled = true;
+            return;
         }
-        else if (e.Key == Key.Z && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+
+        if (e.Key == Key.Z && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
             UndoLastChange();
             e.Handled = true;
+            return;
         }
-        else if (e.Key == Key.Delete)
+
+        if (e.Key == Key.Delete && editor is null)
         {
-            var editor = FindVisualParent<System.Windows.Controls.TextBox>(e.OriginalSource as DependencyObject);
-            if (editor is null || editor.IsReadOnly) e.Handled = true;
+            var cell = FindVisualParent<DataGridCell>(e.OriginalSource as DependencyObject);
+            if (cell?.Column.Header?.ToString() == "수량"
+                && cell.DataContext is SpecificationLine line
+                && !line.IsFixed)
+            {
+                PartsGrid.CurrentCell = new DataGridCellInfo(line, cell.Column);
+                PartsGrid.BeginEdit();
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    var textBox = FindVisualChild<System.Windows.Controls.TextBox>(cell);
+                    if (textBox is null) return;
+                    textBox.Clear();
+                    textBox.Focus();
+                }), System.Windows.Threading.DispatcherPriority.Input);
+            }
+            e.Handled = true;
         }
     }
 
@@ -498,13 +527,17 @@ public partial class MainWindow : Window
             || line.IsFixed)
             return;
 
+        if (FindVisualParent<System.Windows.Controls.TextBox>(e.OriginalSource as DependencyObject) is not null)
+            return;
+
         Dispatcher.BeginInvoke(new Action(() =>
         {
             PartsGrid.CurrentCell = new DataGridCellInfo(line, cell.Column);
             PartsGrid.BeginEdit();
             var editor = FindVisualChild<System.Windows.Controls.TextBox>(cell);
-            editor?.Focus();
-            editor?.SelectAll();
+            if (editor is null) return;
+            editor.Focus();
+            editor.SelectAll();
         }), System.Windows.Threading.DispatcherPriority.Input);
     }
 
@@ -615,12 +648,12 @@ public partial class MainWindow : Window
             {
                 var tag = new Button
                 {
-                    Content = string.IsNullOrWhiteSpace(category) ? "미분류" : category,
+                    Content = new TextBlock { Text = string.IsNullOrWhiteSpace(category) ? "미분류" : category, TextWrapping = TextWrapping.Wrap, MaxWidth = 450 },
                     Tag = category,
                     FontSize = 11,
                     Padding = new Thickness(10, 5, 10, 5),
                     Margin = new Thickness(0, 0, 6, 6),
-                    MaxWidth = 220,
+                    MaxWidth = 480,
                     MinHeight = 28,
                     ToolTip = string.IsNullOrWhiteSpace(category) ? "미분류" : category,
                     BorderThickness = new Thickness(1),
@@ -640,7 +673,7 @@ public partial class MainWindow : Window
     {
         if (!IsInitialized) return;
         _categoryView = CategoryViewRadio.IsChecked == true;
-        CategoryTagsScroll.Visibility = _categoryView ? Visibility.Visible : Visibility.Collapsed;
+        CategoryTagsPanel.Visibility = _categoryView ? Visibility.Visible : Visibility.Collapsed;
         CategoryColumn.Visibility = _categoryView ? Visibility.Collapsed : Visibility.Visible;
         _linesView.Refresh();
     }
