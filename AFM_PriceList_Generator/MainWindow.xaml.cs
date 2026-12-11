@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace AFMSpecificationTool;
@@ -518,7 +519,7 @@ public partial class MainWindow : Window
             frameworkElement.FontSize = _baseFontSizes[frameworkElement] * _fontScale;
         }
 
-        if (element is Visual || element is System.Windows.Media.Media3D.Visual3D)
+        if (element is System.Windows.Media.Visual || element is System.Windows.Media.Media3D.Visual3D)
         {
             var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(element);
             for (var i = 0; i < count; i++)
