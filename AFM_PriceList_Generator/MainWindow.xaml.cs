@@ -495,7 +495,7 @@ public partial class MainWindow : Window
     {
         var cell = FindVisualParent<DataGridCell>(e.OriginalSource as DependencyObject);
 
-        if (PartsGrid.IsEditing() && cell is not null
+        if (cell is not null
             && !PartsGrid.CurrentCell.Equals(new DataGridCellInfo(cell.DataContext, cell.Column)))
         {
             PartsGrid.CommitEdit(DataGridEditingUnit.Cell, true);
@@ -660,10 +660,7 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(new Action(() =>
         {
             if (_linesView.IsEditingItem || _linesView.IsAddingNew)
-            {
-                QueueFilterRefresh();
                 return;
-            }
 
             if (_showSelectedOnly) _linesView.Refresh();
             RefreshCategoryFirstFlags();
