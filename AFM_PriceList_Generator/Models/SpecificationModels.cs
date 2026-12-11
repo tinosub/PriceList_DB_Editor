@@ -67,6 +67,7 @@ public sealed class SpecificationProject
     public bool IncludePreparedBy { get; set; } = false;
     public string Notes { get; set; } = "";
     public string NoteMarkdown { get; set; } = "";
+    public string NoteContent { get; set; } = "";
     public List<NoteAttachment> NoteAttachments { get; set; } = new();
     public string SourceDatabase { get; set; } = "";
     public string GroupName { get; set; } = "";
