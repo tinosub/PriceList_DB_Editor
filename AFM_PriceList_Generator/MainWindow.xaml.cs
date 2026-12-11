@@ -325,9 +325,26 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Enter)
         {
-            if (editor is not null)
+            var editingCell = FindVisualParent<DataGridCell>(e.OriginalSource as DependencyObject);
+            var editingLine = editor?.DataContext as SpecificationLine
+                ?? editingCell?.DataContext as SpecificationLine
+                ?? PartsGrid.CurrentItem as SpecificationLine;
+
+            if (editingLine is not null && !editingLine.IsFixed)
             {
-                editor.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+                if (editor is not null)
+                {
+                    if (string.IsNullOrWhiteSpace(editor.Text))
+                    {
+                        // An empty TextBox value is not reliably converted to nullable double
+                        // by the LostFocus binding. Clear the model explicitly before commit.
+                        editingLine.Quantity = null;
+                    }
+                    else
+                    {
+                        editor.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+                    }
+                }
             }
 
             PartsGrid.CommitEdit(DataGridEditingUnit.Cell, true);
