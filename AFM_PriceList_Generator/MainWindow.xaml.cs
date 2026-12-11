@@ -35,6 +35,14 @@ public partial class MainWindow : Window
     private bool _includeReferenceNo;
     private string _preparedBy = "";
     private bool _includePreparedBy;
+    private string _delivery = "";
+    private bool _includeDelivery;
+    private string _payment = "";
+    private bool _includePayment;
+    private string _warrantPeriod = "";
+    private bool _includeWarrantPeriod;
+    private string _validity = "";
+    private bool _includeValidity;
     private bool _includeEquipment;
     private string? _projectFilePath;
 
@@ -174,6 +182,14 @@ public partial class MainWindow : Window
         IncludeReferenceNo = _includeReferenceNo,
         PreparedBy = _preparedBy,
         IncludePreparedBy = _includePreparedBy,
+        Delivery = _delivery,
+        IncludeDelivery = _includeDelivery,
+        Payment = _payment,
+        IncludePayment = _includePayment,
+        WarrantPeriod = _warrantPeriod,
+        IncludeWarrantPeriod = _includeWarrantPeriod,
+        Validity = _validity,
+        IncludeValidity = _includeValidity,
         Notes = "",
         NoteContent = _noteWindow?.NoteContent ?? _noteContent,
         NoteAttachments = _noteAttachments.ToList(),
@@ -202,6 +218,14 @@ public partial class MainWindow : Window
         _includeProject = project.IncludeProjectName;
         _includeReferenceNo = project.IncludeReferenceNo;
         _includePreparedBy = project.IncludePreparedBy;
+        _delivery = project.Delivery ?? "";
+        _includeDelivery = project.IncludeDelivery;
+        _payment = project.Payment ?? "";
+        _includePayment = project.IncludePayment;
+        _warrantPeriod = project.WarrantPeriod ?? "";
+        _includeWarrantPeriod = project.IncludeWarrantPeriod;
+        _validity = project.Validity ?? "";
+        _includeValidity = project.IncludeValidity;
         _includeEquipment = project.IncludeEquipmentName;
         UpdateDocumentHeaderSummary();
         _noteContent = !string.IsNullOrWhiteSpace(project.NoteContent) ? project.NoteContent : project.NoteMarkdown ?? project.Notes ?? "";
@@ -223,6 +247,10 @@ public partial class MainWindow : Window
                 _project, _includeProject,
                 _referenceNo, _includeReferenceNo,
                 _preparedBy, _includePreparedBy,
+                _delivery, _includeDelivery,
+                _payment, _includePayment,
+                _warrantPeriod, _includeWarrantPeriod,
+                _validity, _includeValidity,
                 GetEquipmentHeaderText(), _includeEquipment);
         }
         UpdateDocumentHeaderEquipment();
@@ -736,6 +764,10 @@ public partial class MainWindow : Window
                 _project, _includeProject,
                 _referenceNo, _includeReferenceNo,
                 _preparedBy, _includePreparedBy,
+                _delivery, _includeDelivery,
+                _payment, _includePayment,
+                _warrantPeriod, _includeWarrantPeriod,
+                _validity, _includeValidity,
                 GetEquipmentHeaderText(), _includeEquipment);
         }
         else
@@ -758,6 +790,14 @@ public partial class MainWindow : Window
         _includeReferenceNo = window.IncludeReferenceNo;
         _preparedBy = window.PreparedBy;
         _includePreparedBy = window.IncludePreparedBy;
+        _delivery = window.Delivery;
+        _includeDelivery = window.IncludeDelivery;
+        _payment = window.Payment;
+        _includePayment = window.IncludePayment;
+        _warrantPeriod = window.WarrantPeriod;
+        _includeWarrantPeriod = window.IncludeWarrantPeriod;
+        _validity = window.Validity;
+        _includeValidity = window.IncludeValidity;
         _includeEquipment = window.IncludeEquipment;
         UpdateDocumentHeaderSummary();
     }
@@ -779,6 +819,10 @@ public partial class MainWindow : Window
         if (_includeProject) active.Add("Project");
         if (_includeReferenceNo) active.Add("Ref. No.");
         if (_includePreparedBy) active.Add("Prepared");
+        if (_includeDelivery) active.Add("Delivery");
+        if (_includePayment) active.Add("Payment");
+        if (_includeWarrantPeriod) active.Add("Warrant Period");
+        if (_includeValidity) active.Add("Validity");
         if (_includeEquipment) active.Add("Equipment");
         DocumentHeaderSummary.Text = string.Join(" · ", active);
     }
