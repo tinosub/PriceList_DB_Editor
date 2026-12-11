@@ -26,6 +26,16 @@ public partial class MainWindow : Window
     private string _noteContent = "";
     private readonly ObservableCollection<NoteAttachment> _noteAttachments = new();
     private NoteWindow? _noteWindow;
+    private DocumentHeaderWindow? _documentHeaderWindow;
+    private string _customer = "";
+    private bool _includeCustomer;
+    private string _project = "";
+    private bool _includeProject;
+    private string _referenceNo = "";
+    private bool _includeReferenceNo;
+    private string _preparedBy = "";
+    private bool _includePreparedBy;
+    private bool _includeEquipment;
     private string? _projectFilePath;
 
     private int? _currentEquipmentId;
@@ -118,7 +128,7 @@ public partial class MainWindow : Window
         EquipmentCombo.SelectedIndex = -1;
         _lines.Clear();
         _equipmentName = "";
-        EquipmentSummary.Text = "No equipment selected";
+        UpdateDocumentHeaderEquipment();
         UpdateCount();
     }
 
@@ -137,7 +147,7 @@ public partial class MainWindow : Window
         _equipmentLines[equipment.Id] = _lines.ToList();
         RefreshCategoryTabs();
         _lastState = CaptureState();
-        EquipmentSummary.Text = $"{_groupName} / {_equipmentName}";
+        UpdateDocumentHeaderEquipment();
         StatusText.Text = $"Loaded equipment list: {items.Count} items";
         UpdateCount();
     }
@@ -156,22 +166,22 @@ public partial class MainWindow : Window
 
     private SpecificationProject BuildProject() => new()
     {
-        Customer = CustomerBox.Text.Trim(),
-        IncludeCustomer = IncludeCustomerCheck.IsChecked == true,
-        ProjectName = ProjectBox.Text.Trim(),
-        IncludeProjectName = IncludeProjectCheck.IsChecked == true,
-        ReferenceNo = ReferenceBox.Text.Trim(),
-        IncludeReferenceNo = IncludeReferenceCheck.IsChecked == true,
-        PreparedBy = PreparedByBox.Text.Trim(),
-        IncludePreparedBy = IncludePreparedByCheck.IsChecked == true,
+        Customer = _customer,
+        IncludeCustomer = _includeCustomer,
+        ProjectName = _project,
+        IncludeProjectName = _includeProject,
+        ReferenceNo = _referenceNo,
+        IncludeReferenceNo = _includeReferenceNo,
+        PreparedBy = _preparedBy,
+        IncludePreparedBy = _includePreparedBy,
         Notes = "",
         NoteContent = _noteWindow?.NoteContent ?? _noteContent,
         NoteAttachments = _noteAttachments.ToList(),
         SourceDatabase = _databasePath,
         GroupName = _groupName,
-        IncludeGroupName = IncludeEquipmentCheck.IsChecked == true,
+        IncludeGroupName = _includeEquipment,
         EquipmentName = _equipmentName,
-        IncludeEquipmentName = IncludeEquipmentCheck.IsChecked == true,
+        IncludeEquipmentName = _includeEquipment,
         UpdatedAt = DateTime.Now,
         Lines = _lines.Select(x => new SpecificationLine
         {
@@ -184,15 +194,16 @@ public partial class MainWindow : Window
 
     private void ApplyProject(SpecificationProject project)
     {
-        CustomerBox.Text = project.Customer;
-        ProjectBox.Text = project.ProjectName;
-        ReferenceBox.Text = project.ReferenceNo;
-        PreparedByBox.Text = project.PreparedBy;
-        IncludeCustomerCheck.IsChecked = project.IncludeCustomer;
-        IncludeProjectCheck.IsChecked = project.IncludeProjectName;
-        IncludeReferenceCheck.IsChecked = project.IncludeReferenceNo;
-        IncludePreparedByCheck.IsChecked = project.IncludePreparedBy;
-        IncludeEquipmentCheck.IsChecked = project.IncludeEquipmentName;
+        _customer = project.Customer ?? "";
+        _project = project.ProjectName ?? "";
+        _referenceNo = project.ReferenceNo ?? "";
+        _preparedBy = project.PreparedBy ?? "";
+        _includeCustomer = project.IncludeCustomer;
+        _includeProject = project.IncludeProjectName;
+        _includeReferenceNo = project.IncludeReferenceNo;
+        _includePreparedBy = project.IncludePreparedBy;
+        _includeEquipment = project.IncludeEquipmentName;
+        UpdateDocumentHeaderSummary();
         _noteContent = !string.IsNullOrWhiteSpace(project.NoteContent) ? project.NoteContent : project.NoteMarkdown ?? project.Notes ?? "";
         _noteAttachments.Clear();
         foreach (var attachment in project.NoteAttachments ?? new List<NoteAttachment>())
@@ -205,7 +216,7 @@ public partial class MainWindow : Window
         if (_noteWindow is not null) _noteWindow.SetNote(_noteContent, _noteAttachments);
         _groupName = project.GroupName;
         _equipmentName = project.EquipmentName;
-        EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "No equipment selected" : $"{_groupName} / {_equipmentName}";
+        UpdateDocumentHeaderEquipment();
         _lines.Clear();
         foreach (var line in project.Lines)
         {
@@ -250,7 +261,7 @@ public partial class MainWindow : Window
 
     private bool ValidateForExport()
     {
-        if (IncludeCustomerCheck.IsChecked == true && string.IsNullOrWhiteSpace(CustomerBox.Text))
+        if (_includeCustomer && string.IsNullOrWhiteSpace(_customer))
         {
             MessageBox.Show("Enter a customer name before exporting.", "Input Required", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
@@ -701,6 +712,62 @@ public partial class MainWindow : Window
                 : System.Windows.Media.Color.FromRgb(209, 213, 219));
             tag.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
         }
+    }
+
+    private void OpenDocumentHeader_Click(object sender, RoutedEventArgs e)
+    {
+        if (_documentHeaderWindow is null)
+        {
+            _documentHeaderWindow = new DocumentHeaderWindow();
+            _documentHeaderWindow.Owner = this;
+            _documentHeaderWindow.Confirmed += DocumentHeaderWindow_Confirmed;
+            _documentHeaderWindow.Closed += (_, _) => _documentHeaderWindow = null;
+        }
+
+        _documentHeaderWindow.SetValues(
+            _customer, _includeCustomer,
+            _project, _includeProject,
+            _referenceNo, _includeReferenceNo,
+            _preparedBy, _includePreparedBy,
+            GetEquipmentHeaderText(), _includeEquipment);
+        _documentHeaderWindow.Show();
+        _documentHeaderWindow.Activate();
+    }
+
+    private void DocumentHeaderWindow_Confirmed(object? sender, EventArgs e)
+    {
+        if (sender is not DocumentHeaderWindow window) return;
+        _customer = window.Customer;
+        _includeCustomer = window.IncludeCustomer;
+        _project = window.Project;
+        _includeProject = window.IncludeProject;
+        _referenceNo = window.ReferenceNo;
+        _includeReferenceNo = window.IncludeReferenceNo;
+        _preparedBy = window.PreparedBy;
+        _includePreparedBy = window.IncludePreparedBy;
+        _includeEquipment = window.IncludeEquipment;
+        UpdateDocumentHeaderSummary();
+    }
+
+    private string GetEquipmentHeaderText() =>
+        string.IsNullOrWhiteSpace(_equipmentName) ? "" :
+        string.IsNullOrWhiteSpace(_groupName) ? _equipmentName : $"{_groupName} / {_equipmentName}";
+
+    private void UpdateDocumentHeaderEquipment()
+    {
+        if (_documentHeaderWindow is not null)
+            _documentHeaderWindow.SetEquipmentText(GetEquipmentHeaderText());
+    }
+
+    private void UpdateDocumentHeaderSummary()
+    {
+        var active = new List<string>();
+        if (_includeCustomer) active.Add("Customer");
+        if (_includeProject) active.Add("Project");
+        if (_includeReferenceNo) active.Add("Ref. No.");
+        if (_includePreparedBy) active.Add("Prepared");
+        if (_includeEquipment) active.Add("Equipment");
+        DocumentHeaderSummary.Text = string.Join(" · ", active);
     }
 
     private void OpenNote_Click(object sender, RoutedEventArgs e)
