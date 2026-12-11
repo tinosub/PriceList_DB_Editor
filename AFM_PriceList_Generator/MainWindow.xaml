@@ -4,7 +4,7 @@
  xmlns:ui="http://schemas.modernwpf.com/2019"
  ui:WindowHelper.UseModernWindowStyle="True"
  Title="AFM Specification Tool" Height="850" Width="1450" MinHeight="650" MinWidth="1050"
- Background="#F3F5F8">
+ Background="#F3F5F8" FontSize="10">
  <DockPanel>
   <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="12,7">
    <DockPanel>
@@ -79,20 +79,13 @@
        <DataGrid.CellStyle><Style TargetType="{x:Type DataGridCell}"><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#F7F8FA"/><Setter Property="Foreground" Value="#000000"/><Setter Property="BorderBrush" Value="#D7DCE2"/></Trigger></Style.Triggers></Style></DataGrid.CellStyle>
        <DataGrid.Columns>
         <DataGridTemplateColumn Header="선택상태" Width="72" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="●" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasQuantity, Converter={StaticResource BoolToVis}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="카테고리" Width="145" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding CategoryLabel}" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="{Binding IsCategoryFirst, Converter={StaticResource BoolToVis}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="카테고리" Width="145" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding CategoryLabel}" VerticalAlignment="Center" TextWrapping="Wrap"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
         <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
         <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
         <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3,0,21"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
         <DataGridTemplateColumn Header="수량" Width="80"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Quantity, TargetNullValue=''}" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate><DataGridTemplateColumn.CellEditingTemplate><DataTemplate><TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent" Padding="3,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate></DataGridTemplateColumn>
        </DataGrid.Columns>
        </DataGrid>
-       <Border x:Name="StickyCategoryOverlay" Width="145" Height="30"
-               Margin="72,34,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
-               Background="#F3F4F6" BorderBrush="#D1D5DB" BorderThickness="0,0,1,1"
-               Padding="8,4" IsHitTestVisible="False" Visibility="Collapsed">
-        <TextBlock x:Name="StickyCategoryText" VerticalAlignment="Center"
-                   TextWrapping="NoWrap" FontWeight="SemiBold"/>
-       </Border>
       </Grid>
      </DockPanel>
     </Border>
