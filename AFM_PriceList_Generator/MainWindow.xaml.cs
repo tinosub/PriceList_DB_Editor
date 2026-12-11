@@ -216,6 +216,15 @@ public partial class MainWindow : Window
         if (_noteWindow is not null) _noteWindow.SetNote(_noteContent, _noteAttachments);
         _groupName = project.GroupName;
         _equipmentName = project.EquipmentName;
+        if (_documentHeaderWindow is not null)
+        {
+            _documentHeaderWindow.SetValues(
+                _customer, _includeCustomer,
+                _project, _includeProject,
+                _referenceNo, _includeReferenceNo,
+                _preparedBy, _includePreparedBy,
+                GetEquipmentHeaderText(), _includeEquipment);
+        }
         UpdateDocumentHeaderEquipment();
         _lines.Clear();
         foreach (var line in project.Lines)
