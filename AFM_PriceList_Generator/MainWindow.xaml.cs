@@ -411,44 +411,8 @@ public partial class MainWindow : Window
                 UIElement.PreviewMouseWheelEvent,
                 new MouseWheelEventHandler(PartsScrollViewer_PreviewMouseWheel),
                 true);
-            _partsScrollViewer.ScrollChanged += PartsScrollViewer_ScrollChanged;
         }
         ApplyFontScaleToTree(PartsGrid);
-        Dispatcher.BeginInvoke(new Action(UpdateStickyCategory), System.Windows.Threading.DispatcherPriority.Loaded);
-    }
-
-    private void PartsScrollViewer_ScrollChanged(object sender, System.Windows.Controls.ScrollChangedEventArgs e)
-    {
-        UpdateStickyCategory();
-    }
-
-    private void UpdateStickyCategory()
-    {
-        if (_partsScrollViewer is null || !PartsGrid.IsLoaded) return;
-
-        DataGridRow? firstVisibleRow = null;
-        double firstVisibleTop = double.MaxValue;
-        foreach (var row in FindVisualChildren<DataGridRow>(PartsGrid))
-        {
-            if (row.DataContext is not SpecificationLine) continue;
-            var top = row.TransformToAncestor(_partsScrollViewer).Transform(new Point(0, 0)).Y;
-            if (top >= -row.ActualHeight && top < firstVisibleTop)
-            {
-                firstVisibleTop = top;
-                firstVisibleRow = row;
-            }
-        }
-
-        if (firstVisibleRow?.DataContext is SpecificationLine line
-            && !string.IsNullOrWhiteSpace(line.CategoryLabel))
-        {
-            StickyCategoryText.Text = line.CategoryLabel;
-            StickyCategoryOverlay.Visibility = Visibility.Visible;
-        }
-        else
-        {
-            StickyCategoryOverlay.Visibility = Visibility.Collapsed;
-        }
     }
 
     private void PartsScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -665,7 +629,6 @@ public partial class MainWindow : Window
 
             if (_showSelectedOnly) _linesView.Refresh();
             RefreshCategoryFirstFlags();
-            UpdateStickyCategory();
             UpdateCount();
         }), System.Windows.Threading.DispatcherPriority.ContextIdle);
     }
