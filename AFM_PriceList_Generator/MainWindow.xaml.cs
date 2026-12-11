@@ -3,6 +3,7 @@ using AFMSpecificationTool.Services;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -25,6 +26,14 @@ public partial class MainWindow : Window
     private readonly Stack<Dictionary<int, Dictionary<int, double?>>> _undoStack = new();
     private Dictionary<int, Dictionary<int, double?>> _lastState = new();
     private bool _suspendHistory;
+    private readonly Dictionary<FrameworkElement, double> _baseFontSizes = new();
+    private double _fontScale = 1.0;
+    private System.Windows.Controls.ScrollViewer? _partsScrollViewer;
+    private System.Windows.Threading.DispatcherTimer? _scrollAnimationTimer;
+    private readonly Stopwatch _scrollStopwatch = new();
+    private double _scrollStartOffset;
+    private double _scrollTargetOffset;
+    private const double ScrollAnimationDurationMs = 180;
 
     private string AutosavePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -360,6 +369,8 @@ public partial class MainWindow : Window
 
     private void PartsGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
     {
+        ApplyFontScaleToTree(e.Row);
+        Dispatcher.BeginInvoke(new Action(UpdateStickyCategory), System.Windows.Threading.DispatcherPriority.Loaded);
         var index = _lines.IndexOf(e.Row.Item as SpecificationLine);
         var hasCategoryBoundary = index > 0
             && index < _lines.Count
@@ -368,6 +379,170 @@ public partial class MainWindow : Window
         e.Row.BorderBrush = new System.Windows.Media.SolidColorBrush(
             System.Windows.Media.Color.FromRgb(156, 163, 175));
         e.Row.BorderThickness = new Thickness(0, hasCategoryBoundary ? 3 : 0, 0, 1);
+    }
+
+    private void PartsGrid_Loaded(object sender, RoutedEventArgs e)
+    {
+        _partsScrollViewer = FindVisualChild<System.Windows.Controls.ScrollViewer>(PartsGrid);
+        if (_partsScrollViewer is not null)
+        {
+            _partsScrollViewer.ScrollChanged += PartsScrollViewer_ScrollChanged;
+            _partsScrollViewer.AddHandler(
+                UIElement.PreviewMouseWheelEvent,
+                new MouseWheelEventHandler(PartsScrollViewer_PreviewMouseWheel),
+                true);
+        }
+        ApplyFontScaleToTree(this);
+        UpdateStickyCategory();
+    }
+
+    private void PartsScrollViewer_ScrollChanged(object sender, System.Windows.Controls.ScrollChangedEventArgs e)
+    {
+        UpdateStickyCategory();
+    }
+
+    private void UpdateStickyCategory()
+    {
+        if (_partsScrollViewer is null || !PartsGrid.IsLoaded) return;
+
+        DataGridRow? firstVisibleRow = null;
+        var firstVisibleTop = double.MaxValue;
+        foreach (var row in FindVisualChildren<DataGridRow>(PartsGrid))
+        {
+            try
+            {
+                var bounds = row.TransformToAncestor(_partsScrollViewer)
+                    .TransformBounds(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
+                if (bounds.Bottom <= 0 || bounds.Top >= _partsScrollViewer.ViewportHeight) continue;
+                if (bounds.Top < firstVisibleTop)
+                {
+                    firstVisibleTop = bounds.Top;
+                    firstVisibleRow = row;
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // Ignore rows that are being detached during virtualization.
+            }
+        }
+
+        if (firstVisibleRow?.Item is SpecificationLine line)
+            StickyCategoryText.Text = line.CategoryLabel;
+        else if (PartsGrid.Items.Count > 0 && PartsGrid.Items[0] is SpecificationLine first)
+            StickyCategoryText.Text = first.CategoryLabel;
+        else
+            StickyCategoryText.Text = "카테고리";
+    }
+
+    private void PartsScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (_partsScrollViewer is null || _partsScrollViewer.ScrollableHeight <= 0) return;
+
+        var current = _partsScrollViewer.VerticalOffset;
+        _scrollStartOffset = current;
+        _scrollTargetOffset = Math.Clamp(
+            _scrollTargetOffset == 0 || !_scrollStopwatch.IsRunning
+                ? current - (e.Delta / 120d * 90d)
+                : _scrollTargetOffset - (e.Delta / 120d * 90d),
+            0,
+            _partsScrollViewer.ScrollableHeight);
+
+        _scrollStopwatch.Restart();
+        if (_scrollAnimationTimer is null)
+        {
+            _scrollAnimationTimer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(16)
+            };
+            _scrollAnimationTimer.Tick += (_, _) =>
+            {
+                if (_partsScrollViewer is null) return;
+                var progress = Math.Clamp(_scrollStopwatch.Elapsed.TotalMilliseconds / ScrollAnimationDurationMs, 0, 1);
+                var eased = 1 - Math.Pow(1 - progress, 3);
+                var offset = _scrollStartOffset + ((_scrollTargetOffset - _scrollStartOffset) * eased);
+                _partsScrollViewer.ScrollToVerticalOffset(offset);
+                if (progress >= 1)
+                {
+                    _partsScrollViewer.ScrollToVerticalOffset(_scrollTargetOffset);
+                    _scrollAnimationTimer.Stop();
+                    _scrollStopwatch.Stop();
+                }
+            };
+        }
+        _scrollAnimationTimer.Stop();
+        _scrollAnimationTimer.Start();
+        e.Handled = true;
+    }
+
+    private void PartsGrid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var cell = FindVisualParent<DataGridCell>(e.OriginalSource as DependencyObject);
+        if (cell?.Column.Header?.ToString() != "수량"
+            || cell.DataContext is not SpecificationLine line
+            || line.IsFixed)
+            return;
+
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            PartsGrid.CurrentCell = new DataGridCellInfo(line, cell.Column);
+            PartsGrid.BeginEdit();
+            var editor = FindVisualChild<System.Windows.Controls.TextBox>(cell);
+            editor?.Focus();
+            editor?.SelectAll();
+        }), System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    private void FontSmaller_Click(object sender, RoutedEventArgs e) => ChangeFontScale(-0.1);
+    private void FontLarger_Click(object sender, RoutedEventArgs e) => ChangeFontScale(0.1);
+
+    private void ChangeFontScale(double delta)
+    {
+        _fontScale = Math.Clamp(Math.Round(_fontScale + delta, 2), 0.7, 1.6);
+        FontScaleText.Text = $"{_fontScale:P0}";
+        ApplyFontScaleToTree(this);
+    }
+
+    private void ApplyFontScaleToTree(DependencyObject root)
+    {
+        var visited = new HashSet<DependencyObject>();
+        ApplyFontScaleRecursive(root, visited);
+    }
+
+    private void ApplyFontScaleRecursive(DependencyObject element, HashSet<DependencyObject> visited)
+    {
+        if (!visited.Add(element)) return;
+        if (element is FrameworkElement frameworkElement)
+        {
+            if (!_baseFontSizes.ContainsKey(frameworkElement))
+                _baseFontSizes[frameworkElement] = frameworkElement.FontSize;
+            frameworkElement.FontSize = _baseFontSizes[frameworkElement] * _fontScale;
+        }
+
+        if (element is Visual || element is System.Windows.Media.Media3D.Visual3D)
+        {
+            var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(element);
+            for (var i = 0; i < count; i++)
+                ApplyFontScaleRecursive(System.Windows.Media.VisualTreeHelper.GetChild(element, i), visited);
+        }
+
+        foreach (var child in System.Windows.LogicalTreeHelper.GetChildren(element).OfType<DependencyObject>())
+            ApplyFontScaleRecursive(child, visited);
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject? parent) where T : DependencyObject =>
+        FindVisualChildren<T>(parent).FirstOrDefault();
+
+    private static IEnumerable<T> FindVisualChildren<T>(DependencyObject? parent) where T : DependencyObject
+    {
+        if (parent is null) yield break;
+        var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
+        for (var i = 0; i < count; i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is T match) yield return match;
+            foreach (var descendant in FindVisualChildren<T>(child))
+                yield return descendant;
+        }
     }
 
     private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject
