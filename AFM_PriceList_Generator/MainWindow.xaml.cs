@@ -136,7 +136,6 @@ public partial class MainWindow : Window
         EquipmentCombo.SelectedIndex = -1;
         _lines.Clear();
         _equipmentName = "";
-        UpdateDocumentHeaderEquipment();
         UpdateCount();
     }
 
@@ -155,7 +154,6 @@ public partial class MainWindow : Window
         _equipmentLines[equipment.Id] = _lines.ToList();
         RefreshCategoryTabs();
         _lastState = CaptureState();
-        UpdateDocumentHeaderEquipment();
         StatusText.Text = $"Loaded equipment list: {items.Count} items";
         UpdateCount();
     }
@@ -246,14 +244,8 @@ public partial class MainWindow : Window
                 _customer, _includeCustomer,
                 _project, _includeProject,
                 _referenceNo, _includeReferenceNo,
-                _preparedBy, _includePreparedBy,
-                _delivery, _includeDelivery,
-                _payment, _includePayment,
-                _warrantPeriod, _includeWarrantPeriod,
-                _validity, _includeValidity,
-                GetEquipmentHeaderText(), _includeEquipment);
+                _preparedBy, _includePreparedBy);
         }
-        UpdateDocumentHeaderEquipment();
         _lines.Clear();
         foreach (var line in project.Lines)
         {
@@ -763,18 +755,8 @@ public partial class MainWindow : Window
                 _customer, _includeCustomer,
                 _project, _includeProject,
                 _referenceNo, _includeReferenceNo,
-                _preparedBy, _includePreparedBy,
-                _delivery, _includeDelivery,
-                _payment, _includePayment,
-                _warrantPeriod, _includeWarrantPeriod,
-                _validity, _includeValidity,
-                GetEquipmentHeaderText(), _includeEquipment);
+                _preparedBy, _includePreparedBy);
         }
-        else
-        {
-            _documentHeaderWindow.SetEquipmentText(GetEquipmentHeaderText());
-        }
-
         _documentHeaderWindow.Show();
         _documentHeaderWindow.Activate();
     }
@@ -790,26 +772,7 @@ public partial class MainWindow : Window
         _includeReferenceNo = window.IncludeReferenceNo;
         _preparedBy = window.PreparedBy;
         _includePreparedBy = window.IncludePreparedBy;
-        _delivery = window.Delivery;
-        _includeDelivery = window.IncludeDelivery;
-        _payment = window.Payment;
-        _includePayment = window.IncludePayment;
-        _warrantPeriod = window.WarrantPeriod;
-        _includeWarrantPeriod = window.IncludeWarrantPeriod;
-        _validity = window.Validity;
-        _includeValidity = window.IncludeValidity;
-        _includeEquipment = window.IncludeEquipment;
         UpdateDocumentHeaderSummary();
-    }
-
-    private string GetEquipmentHeaderText() =>
-        string.IsNullOrWhiteSpace(_equipmentName) ? "" :
-        string.IsNullOrWhiteSpace(_groupName) ? _equipmentName : $"{_groupName} / {_equipmentName}";
-
-    private void UpdateDocumentHeaderEquipment()
-    {
-        if (_documentHeaderWindow is not null)
-            _documentHeaderWindow.SetEquipmentText(GetEquipmentHeaderText());
     }
 
     private void UpdateDocumentHeaderSummary()
@@ -819,11 +782,6 @@ public partial class MainWindow : Window
         if (_includeProject) active.Add("Project");
         if (_includeReferenceNo) active.Add("Ref. No.");
         if (_includePreparedBy) active.Add("Prepared");
-        if (_includeDelivery) active.Add("Delivery");
-        if (_includePayment) active.Add("Payment");
-        if (_includeWarrantPeriod) active.Add("Warrant Period");
-        if (_includeValidity) active.Add("Validity");
-        if (_includeEquipment) active.Add("Equipment");
         DocumentHeaderSummary.Text = string.Join(" · ", active);
     }
 
