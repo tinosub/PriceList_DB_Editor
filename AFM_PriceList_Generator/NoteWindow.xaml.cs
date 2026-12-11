@@ -5,49 +5,210 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace AFMSpecificationTool;
 
 public partial class NoteWindow : Window
 {
     private readonly ObservableCollection<NoteAttachment> _attachments;
-    private double _fontSize = 11;
     private bool _loading;
 
-    public string MarkdownText => MarkdownEditor.Text;
+    public string NoteContent
+    {
+        get
+        {
+            var range = new TextRange(NoteEditor.Document.ContentStart, NoteEditor.Document.ContentEnd);
+            using var stream = new MemoryStream();
+            range.Save(stream, DataFormats.Xaml);
+            return System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        }
+    }
 
-    public NoteWindow(string markdown, ObservableCollection<NoteAttachment> attachments)
+    public NoteWindow(string content, ObservableCollection<NoteAttachment> attachments)
     {
         InitializeComponent();
         _attachments = attachments;
         AttachmentList.ItemsSource = _attachments;
-        SetNote(markdown, attachments);
+        SetNote(content, attachments);
     }
 
-    public void SetNote(string markdown, ObservableCollection<NoteAttachment> attachments)
+    public void SetNote(string content, ObservableCollection<NoteAttachment> attachments)
     {
         _loading = true;
-        MarkdownEditor.Text = markdown;
+        NoteEditor.Document = new FlowDocument();
+        if (!string.IsNullOrWhiteSpace(content))
+        {
+            try
+            {
+                using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content));
+                new TextRange(NoteEditor.Document.ContentStart, NoteEditor.Document.ContentEnd)
+                    .Load(stream, DataFormats.Xaml);
+            }
+            catch
+            {
+                NoteEditor.Document = new FlowDocument(new Paragraph(new Run(content)));
+            }
+        }
+        if (NoteEditor.Document.Blocks.Count == 0)
+            NoteEditor.Document.Blocks.Add(new Paragraph());
         _loading = false;
         RefreshLineCount();
     }
 
-    private void MarkdownEditor_TextChanged(object sender, TextChangedEventArgs e)
+    private void RefreshLineCount()
     {
-        if (!_loading) RefreshLineCount();
+        var text = new TextRange(NoteEditor.Document.ContentStart, NoteEditor.Document.ContentEnd).Text;
+        LineCountText.Text = $"Line {Math.Max(1, text.Count(c => c == '\n'))}";
     }
 
-    private void RefreshLineCount() => LineCountText.Text = $"Line {Math.Max(1, MarkdownEditor.LineCount)}";
-
-    private void FontSmaller_Click(object sender, RoutedEventArgs e) => ChangeFontSize(-1);
-    private void FontLarger_Click(object sender, RoutedEventArgs e) => ChangeFontSize(1);
-
-    private void ChangeFontSize(double delta)
+    private void ApplySelection(DependencyProperty property, object value)
     {
-        _fontSize = Math.Clamp(_fontSize + delta, 8, 32);
-        MarkdownEditor.FontSize = _fontSize;
-        FontSizeText.Text = _fontSize.ToString("0");
+        if (!NoteEditor.Selection.IsEmpty)
+            NoteEditor.Selection.ApplyPropertyValue(property, value);
+        else
+            NoteEditor.Focus();
+    }
+
+    private void Bold_Click(object sender, RoutedEventArgs e) =>
+        ApplySelection(TextElement.FontWeightProperty, NoteEditor.Selection.GetPropertyValue(TextElement.FontWeightProperty) is FontWeight weight && weight == FontWeights.Bold ? FontWeights.Normal : FontWeights.Bold);
+
+    private void Italic_Click(object sender, RoutedEventArgs e) =>
+        ApplySelection(TextElement.FontStyleProperty, NoteEditor.Selection.GetPropertyValue(TextElement.FontStyleProperty) is FontStyle style && style == FontStyles.Italic ? FontStyles.Normal : FontStyles.Italic);
+
+    private void Strike_Click(object sender, RoutedEventArgs e) =>
+        ToggleDecoration(TextDecorations.Strikethrough);
+
+    private void Underline_Click(object sender, RoutedEventArgs e) =>
+        ToggleDecoration(TextDecorations.Underline);
+
+    private void ToggleDecoration(TextDecorationCollection decoration)
+    {
+        if (NoteEditor.Selection.IsEmpty) return;
+        var current = NoteEditor.Selection.GetPropertyValue(Inline.TextDecorationsProperty) as TextDecorationCollection;
+        var isActive = current is not null && current.Any(item => decoration.Any(target => item.Location == target.Location));
+        NoteEditor.Selection.ApplyPropertyValue(Inline.TextDecorationsProperty, isActive ? new TextDecorationCollection() : decoration);
+    }
+
+    private void FontSizeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || !IsInitialized) return;
+        ApplyFontSize();
+    }
+
+    private void FontSizeCombo_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        ApplyFontSize();
+        e.Handled = true;
+    }
+
+    private void ApplyFontSize()
+    {
+        if (!double.TryParse(FontSizeCombo.Text, out var size) || size < 6 || size > 96) return;
+        ApplySelection(TextElement.FontSizeProperty, size);
+        NoteEditor.Focus();
+    }
+
+    private void TextColorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TextColorCombo.SelectedItem is not ComboBoxItem item || item.Tag is not string color) return;
+        ApplySelection(TextElement.ForegroundProperty, new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)));
+        TextColorCombo.SelectedIndex = -1;
+        NoteEditor.Focus();
+    }
+
+    private void HighlightColorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (HighlightColorCombo.SelectedItem is not ComboBoxItem item || item.Tag is not string color) return;
+        ApplySelection(TextElement.BackgroundProperty, color == "Transparent" ? Brushes.Transparent : new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)));
+        HighlightColorCombo.SelectedIndex = -1;
+        NoteEditor.Focus();
+    }
+
+    private void Bullet_Click(object sender, RoutedEventArgs e)
+    {
+        var selection = NoteEditor.Selection;
+        var start = selection.Start.Paragraph ?? NoteEditor.CaretPosition.Paragraph;
+        if (start is null) return;
+        var list = start.Parent as List;
+        if (list is not null)
+        {
+            var paragraphs = list.ListItems.SelectMany(item => item.Blocks.OfType<Paragraph>()).ToList();
+            foreach (var paragraph in paragraphs)
+            {
+                list.ListItems.Remove((ListItem)paragraph.Parent);
+                NoteEditor.Document.Blocks.InsertBefore(list, paragraph);
+            }
+            NoteEditor.Document.Blocks.Remove(list);
+            return;
+        }
+
+        var selectedParagraphs = new List<Paragraph>();
+        var current = selection.Start.Paragraph ?? start;
+        var last = selection.End.Paragraph ?? current;
+        foreach (var block in NoteEditor.Document.Blocks)
+        {
+            if (block is Paragraph paragraph)
+            {
+                selectedParagraphs.Add(paragraph);
+                if (paragraph == last) break;
+            }
+        }
+        if (selectedParagraphs.Count == 0) selectedParagraphs.Add(start);
+        var bulletList = new List { MarkerStyle = TextMarkerStyle.Disc };
+        foreach (var paragraph in selectedParagraphs.ToList())
+        {
+            NoteEditor.Document.Blocks.Remove(paragraph);
+            bulletList.ListItems.Add(new ListItem(paragraph));
+        }
+        NoteEditor.Document.Blocks.InsertBefore(selectedParagraphs[0].Parent as Block ?? NoteEditor.Document.Blocks.LastBlock, bulletList);
+    }
+
+    private void Link_Click(object sender, RoutedEventArgs e)
+    {
+        var selectedText = NoteEditor.Selection.Text;
+        var url = PromptForText("Insert Link", "URL:", "https://");
+        if (string.IsNullOrWhiteSpace(url)) return;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            MessageBox.Show("Enter a valid HTTP or HTTPS URL.", "Link", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var paragraph = NoteEditor.Selection.Start.Paragraph ?? NoteEditor.CaretPosition.Paragraph;
+        if (paragraph is null) return;
+        if (!NoteEditor.Selection.IsEmpty) NoteEditor.Selection.Text = "";
+        var hyperlink = new Hyperlink(new Run(string.IsNullOrWhiteSpace(selectedText) ? url : selectedText)) { NavigateUri = uri };
+        hyperlink.RequestNavigate += (_, args) => Process.Start(new ProcessStartInfo(args.Uri.AbsoluteUri) { UseShellExecute = true });
+        paragraph.Inlines.Add(hyperlink);
+        NoteEditor.CaretPosition = hyperlink.ElementEnd;
+        NoteEditor.Focus();
+    }
+
+    private static string? PromptForText(string title, string label, string initialValue)
+    {
+        var dialog = new Window
+        {
+            Title = title, Width = 420, Height = 135, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize, Owner = Application.Current.MainWindow,
+            WindowStyle = WindowStyle.ToolWindow
+        };
+        var panel = new DockPanel { Margin = new Thickness(10) };
+        var input = new TextBox { Text = initialValue, Margin = new Thickness(0, 5, 0, 10), Height = 26 };
+        DockPanel.SetDock(input, Dock.Top);
+        panel.Children.Add(input);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var ok = new Button { Content = "Insert", IsDefault = true, Width = 70, Margin = new Thickness(4) };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, Width = 70, Margin = new Thickness(4) };
+        buttons.Children.Add(ok); buttons.Children.Add(cancel);
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        panel.Children.Add(buttons);
+        dialog.Content = panel;
+        ok.Click += (_, _) => dialog.DialogResult = true;
+        return dialog.ShowDialog() == true ? input.Text.Trim() : null;
     }
 
     private void AddAttachment_Click(object sender, RoutedEventArgs e)
