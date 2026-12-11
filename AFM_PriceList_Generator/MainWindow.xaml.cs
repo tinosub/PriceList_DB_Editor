@@ -659,7 +659,8 @@ public partial class MainWindow : Window
     {
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            if (_linesView.IsEditingItem || _linesView.IsAddingNew)
+            if (_linesView is IEditableCollectionView editableView
+                && (editableView.IsEditingItem || editableView.IsAddingNew))
                 return;
 
             if (_showSelectedOnly) _linesView.Refresh();
