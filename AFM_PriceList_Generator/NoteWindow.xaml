@@ -24,9 +24,13 @@
   <RichTextBox x:Name="NoteEditor" Grid.Row="0" AcceptsTab="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Segoe UI" FontSize="11" Padding="9" BorderBrush="#D1D5DB" />
   <DockPanel Grid.Row="1" Margin="0,8,0,8" LastChildFill="True">
    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-    <ComboBox x:Name="FontSizeCombo" Width="58" Height="30" MinHeight="30" Margin="0,0,4,4" IsEditable="True" Text="11" SelectionChanged="FontSizeCombo_SelectionChanged" KeyDown="FontSizeCombo_KeyDown">
-     <ComboBoxItem Content="8"/><ComboBoxItem Content="9"/><ComboBoxItem Content="10"/><ComboBoxItem Content="11"/><ComboBoxItem Content="12"/><ComboBoxItem Content="14"/><ComboBoxItem Content="16"/><ComboBoxItem Content="18"/><ComboBoxItem Content="20"/><ComboBoxItem Content="24"/><ComboBoxItem Content="28"/><ComboBoxItem Content="32"/>
-    </ComboBox>
+    <Border Background="#E5E7EB" CornerRadius="4" Padding="2" Margin="0,0,4,4">
+     <StackPanel Orientation="Horizontal">
+      <Button Content="−" Width="28" Height="30" Padding="0" Background="Transparent" BorderThickness="0" ToolTip="Decrease selected text size" Click="FontSmaller_Click"/>
+      <TextBlock Text="A" Width="22" TextAlignment="Center" VerticalAlignment="Center" FontSize="11"/>
+      <Button Content="+" Width="28" Height="30" Padding="0" Background="Transparent" BorderThickness="0" ToolTip="Increase selected text size" Click="FontLarger_Click"/>
+     </StackPanel>
+    </Border>
     <Button Content="B" FontWeight="Bold" Click="Bold_Click" Width="30" Height="30" MinHeight="30" Margin="0,0,4,4"/>
     <Button Content="I" FontStyle="Italic" Click="Italic_Click" Width="30" Height="30" MinHeight="30" Margin="0,0,4,4"/>
     <Button Content="S" ToolTip="Strikethrough" Click="Strike_Click" Width="30" Height="30" MinHeight="30" Margin="0,0,4,4"/>
