@@ -44,7 +44,7 @@ public static class DocumentExportService
             sheet.Cell(row, 3).Value = item.PartNo;
             sheet.Cell(row, 4).Value = item.PartName;
             sheet.Cell(row, 5).Value = item.Description;
-            sheet.Cell(row, 6).Value = item.Quantity.HasValue ? item.Quantity.Value : "";
+            sheet.Cell(row, 6).Value = item.IsFixed ? "(Default)" : item.Quantity.HasValue ? item.Quantity.Value : "";
             sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
             sheet.Row(row).Style.Alignment.WrapText = true;
             row++;
