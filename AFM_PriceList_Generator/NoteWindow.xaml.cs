@@ -92,23 +92,45 @@ public partial class NoteWindow : Window
         NoteEditor.Selection.ApplyPropertyValue(Inline.TextDecorationsProperty, isActive ? new TextDecorationCollection() : decoration);
     }
 
-    private void FontSizeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || !IsInitialized) return;
-        ApplyFontSize();
-    }
+    private void FontSmaller_Click(object sender, RoutedEventArgs e) => ScaleSelectedText(0.9);
 
-    private void FontSizeCombo_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter) return;
-        ApplyFontSize();
-        e.Handled = true;
-    }
+    private void FontLarger_Click(object sender, RoutedEventArgs e) => ScaleSelectedText(1.1);
 
-    private void ApplyFontSize()
+    private void ScaleSelectedText(double scale)
     {
-        if (!double.TryParse(FontSizeCombo.Text, out var size) || size < 6 || size > 96) return;
-        ApplySelection(TextElement.FontSizeProperty, size);
+        var selection = NoteEditor.Selection;
+        if (selection.IsEmpty) return;
+
+        var start = selection.Start;
+        var end = selection.End;
+        var position = start;
+
+        while (position is not null && position.CompareTo(end) < 0)
+        {
+            var context = position.GetPointerContext(LogicalDirection.Forward);
+            if (context == TextPointerContext.Text)
+            {
+                var text = position.GetTextInRun(LogicalDirection.Forward);
+                if (text.Length == 0) break;
+
+                var next = position.GetPositionAtOffset(text.Length, LogicalDirection.Forward);
+                if (next is null || next.CompareTo(end) > 0) next = end;
+
+                var currentSize = position.GetPropertyValue(TextElement.FontSizeProperty);
+                var baseSize = currentSize is double size ? size : 11.0;
+                var adjustedSize = Math.Clamp(baseSize * scale, 6.0, 96.0);
+                new TextRange(position, next).ApplyPropertyValue(TextElement.FontSizeProperty, adjustedSize);
+                position = next;
+            }
+            else
+            {
+                var next = position.GetNextContextPosition(LogicalDirection.Forward);
+                if (next is null || next.CompareTo(end) > 0) break;
+                position = next;
+            }
+        }
+
+        NoteEditor.Selection.Select(start, end);
         NoteEditor.Focus();
     }
 
