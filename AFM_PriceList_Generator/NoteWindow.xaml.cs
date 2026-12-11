@@ -131,7 +131,7 @@ public partial class NoteWindow : Window
     private void Bullet_Click(object sender, RoutedEventArgs e)
     {
         var selection = NoteEditor.Selection;
-        var start = selection.Start.Paragraph ?? NoteEditor.CaretPosition.Paragraph;
+        var start = GetParagraph(selection.Start) ?? GetParagraph(NoteEditor.CaretPosition);
         if (start is null) return;
         var list = start.Parent as List;
         if (list is not null)
@@ -147,8 +147,8 @@ public partial class NoteWindow : Window
         }
 
         var selectedParagraphs = new List<Paragraph>();
-        var current = selection.Start.Paragraph ?? start;
-        var last = selection.End.Paragraph ?? current;
+        var current = GetParagraph(selection.Start) ?? start;
+        var last = GetParagraph(selection.End) ?? current;
         foreach (var block in NoteEditor.Document.Blocks)
         {
             if (block is Paragraph paragraph)
@@ -167,6 +167,14 @@ public partial class NoteWindow : Window
         NoteEditor.Document.Blocks.InsertBefore(selectedParagraphs[0].Parent as Block ?? NoteEditor.Document.Blocks.LastBlock, bulletList);
     }
 
+    private static Paragraph? GetParagraph(TextPointer pointer)
+    {
+        DependencyObject? current = pointer.Parent;
+        while (current is not null && current is not Paragraph)
+            current = LogicalTreeHelper.GetParent(current);
+        return current as Paragraph;
+    }
+
     private void Link_Click(object sender, RoutedEventArgs e)
     {
         var selectedText = NoteEditor.Selection.Text;
@@ -178,7 +186,7 @@ public partial class NoteWindow : Window
             return;
         }
 
-        var paragraph = NoteEditor.Selection.Start.Paragraph ?? NoteEditor.CaretPosition.Paragraph;
+        var paragraph = GetParagraph(NoteEditor.Selection.Start) ?? GetParagraph(NoteEditor.CaretPosition);
         if (paragraph is null) return;
         if (!NoteEditor.Selection.IsEmpty) NoteEditor.Selection.Text = "";
         var hyperlink = new Hyperlink(new Run(string.IsNullOrWhiteSpace(selectedText) ? url : selectedText)) { NavigateUri = uri };
