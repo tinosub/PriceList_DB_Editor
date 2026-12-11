@@ -3,25 +3,25 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:ui="http://schemas.modernwpf.com/2019"
  ui:WindowHelper.UseModernWindowStyle="True"
- Title="AFM Specification Tool" Height="850" Width="1450" MinHeight="650" MinWidth="1050"
+ Title="ParkSystems PriceList Configurator" Height="850" Width="1450" MinHeight="650" MinWidth="1050"
  Background="#F3F5F8" FontSize="11">
  <DockPanel>
   <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="12,7">
    <DockPanel>
     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-     <Button Content="기준 DB 연결" Click="ConnectDatabase_Click"/>
-     <Button Content="프로젝트 열기" Click="OpenProject_Click"/>
-     <Button Content="프로젝트 저장" Click="SaveProject_Click"/>
-     <Button Content="XLSX 출력" Background="#E3EEFC" Click="ExportExcel_Click"/>
-     <Button Content="PDF 출력" Background="#E3EEFC" Click="ExportPdf_Click"/>
+     <Button Content="Connect Database" Click="ConnectDatabase_Click"/>
+     <Button Content="Open Project" Click="OpenProject_Click"/>
+     <Button Content="Save Project" Click="SaveProject_Click"/>
+     <Button Content="Export XLSX" Background="#E3EEFC" Click="ExportExcel_Click"/>
+     <Button Content="Export PDF" Background="#E3EEFC" Click="ExportPdf_Click"/>
     </StackPanel>
-    <TextBlock Text="AFM SPECIFICATION" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Source="/Assets/parksystems-logo.png" Width="18.4" Height="12" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="ParkSystems PriceList Configurator" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/></StackPanel>
    </DockPanel>
   </Border>
   <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0" Padding="14,7">
    <DockPanel>
-    <TextBlock x:Name="StatusText" Text="기준 DB 연결 대기"/>
-    <TextBlock x:Name="CountText" DockPanel.Dock="Right" Text="선택 0 / 전체 0" Foreground="#555555"/>
+    <TextBlock x:Name="StatusText" Text="Waiting for database connection"/>
+    <TextBlock x:Name="CountText" DockPanel.Dock="Right" Text="Selected 0 / Total 0" Foreground="#555555"/>
    </DockPanel>
   </Border>
   <Grid Margin="6">
@@ -32,29 +32,29 @@
       <ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="0.85*"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="2*"/>
      </Grid.ColumnDefinitions>
      <StackPanel Grid.Column="0" Margin="4">
-      <CheckBox x:Name="IncludeCustomerCheck" Content="고객사" IsChecked="False" FontSize="11"/>
+      <CheckBox x:Name="IncludeCustomerCheck" Content="Customer" IsChecked="False" FontSize="11"/>
       <TextBox x:Name="CustomerBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludeCustomerCheck}" FontSize="11"/>
      </StackPanel>
      <StackPanel Grid.Column="1" Margin="4">
-      <CheckBox x:Name="IncludeProjectCheck" Content="프로젝트명" IsChecked="False" FontSize="11"/>
+      <CheckBox x:Name="IncludeProjectCheck" Content="Project" IsChecked="False" FontSize="11"/>
       <TextBox x:Name="ProjectBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludeProjectCheck}" FontSize="11"/>
      </StackPanel>
      <StackPanel Grid.Column="2" Margin="4">
-      <CheckBox x:Name="IncludeReferenceCheck" Content="문서 번호" IsChecked="False" FontSize="11"/>
+      <CheckBox x:Name="IncludeReferenceCheck" Content="Reference No." IsChecked="False" FontSize="11"/>
       <TextBox x:Name="ReferenceBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludeReferenceCheck}" FontSize="11"/>
      </StackPanel>
      <StackPanel Grid.Column="3" Margin="4">
-      <CheckBox x:Name="IncludePreparedByCheck" Content="작성자" IsChecked="False" FontSize="11"/>
+      <CheckBox x:Name="IncludePreparedByCheck" Content="Prepared By" IsChecked="False" FontSize="11"/>
       <TextBox x:Name="PreparedByBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludePreparedByCheck}" FontSize="11"/>
      </StackPanel>
      <StackPanel Grid.Column="4" Margin="4">
-      <CheckBox x:Name="IncludeEquipmentCheck" Content="기준 장비" IsChecked="False" FontSize="11"/>
-      <TextBlock x:Name="EquipmentSummary" FontSize="11" Text="미선택" VerticalAlignment="Center" Margin="0,5" IsEnabled="{Binding IsChecked, ElementName=IncludeEquipmentCheck}"/>
+      <CheckBox x:Name="IncludeEquipmentCheck" Content="Equipment" IsChecked="False" FontSize="11"/>
+      <TextBlock x:Name="EquipmentSummary" FontSize="11" Text="Not selected" VerticalAlignment="Center" Margin="0,5" IsEnabled="{Binding IsChecked, ElementName=IncludeEquipmentCheck}"/>
      </StackPanel>
      <Grid Grid.Column="5" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Margin="4,0,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="155"/><ColumnDefinition Width="175"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <StackPanel Grid.Column="0" Margin="4,0"><TextBlock Text="제품 그룹" FontSize="11"/><ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" SelectionChanged="GroupCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/></StackPanel>
-      <StackPanel Grid.Column="1" Margin="4,0,0,0"><TextBlock Text="제품 구성" FontSize="11"/><ComboBox x:Name="EquipmentCombo" DisplayMemberPath="Name" SelectionChanged="EquipmentCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/></StackPanel>
+      <StackPanel Grid.Column="0" Margin="4,0"><TextBlock Text="Product Group" FontSize="11"/><ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" SelectionChanged="GroupCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/></StackPanel>
+      <StackPanel Grid.Column="1" Margin="4,0,0,0"><TextBlock Text="Product Configuration" FontSize="11"/><ComboBox x:Name="EquipmentCombo" DisplayMemberPath="Name" SelectionChanged="EquipmentCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/></StackPanel>
       <Button Grid.Column="2" Content="Note" Click="OpenNote_Click" HorizontalAlignment="Right" VerticalAlignment="Bottom" MinWidth="76" Height="30" Margin="8,0,4,0" FontSize="11"/>
      </Grid>
     </Grid>
@@ -64,17 +64,17 @@
     <Border Grid.Row="0" Style="{StaticResource Card}">
      <DockPanel>
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-       <Button Content="초기화" DockPanel.Dock="Right" Click="ResetSelection_Click"/>
-       <Button x:Name="SelectedOnlyButton" Content="선택한 항목만 보기" DockPanel.Dock="Right" Click="ToggleSelectedOnly_Click"/>
+       <Button Content="Reset" DockPanel.Dock="Right" Click="ResetSelection_Click"/>
+       <Button x:Name="SelectedOnlyButton" Content="Show Selected Only" DockPanel.Dock="Right" Click="ToggleSelectedOnly_Click"/>
        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
-        <Button Content="A−" ToolTip="그리드 글자 크기 축소" Click="FontSmaller_Click"/>
+        <Button Content="A−" ToolTip="Decrease grid font size" Click="FontSmaller_Click"/>
         <TextBlock x:Name="FontScaleText" Text="100%" VerticalAlignment="Center" Margin="5,0"/>
-        <Button Content="A+" ToolTip="그리드 글자 크기 확대" Click="FontLarger_Click"/>
+        <Button Content="A+" ToolTip="Increase grid font size" Click="FontLarger_Click"/>
        </StackPanel>
        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <TextBlock Text="고객사양선택" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-        <RadioButton x:Name="AllViewRadio" Content="한 화면에서 모두 보기" GroupName="CategoryView" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0" Checked="ViewMode_Checked"/>
-        <RadioButton x:Name="CategoryViewRadio" Content="카테고리 구분으로 보기" GroupName="CategoryView" VerticalAlignment="Center" Checked="ViewMode_Checked"/>
+        <TextBlock Text="Customer Specification" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <RadioButton x:Name="AllViewRadio" Content="Show All Items" GroupName="CategoryView" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0" Checked="ViewMode_Checked"/>
+        <RadioButton x:Name="CategoryViewRadio" Content="Browse by Category" GroupName="CategoryView" VerticalAlignment="Center" Checked="ViewMode_Checked"/>
        </StackPanel>
       </DockPanel>
       <Grid>
@@ -85,12 +85,12 @@
        <DataGrid.ColumnHeaderStyle><Style TargetType="{x:Type DataGridColumnHeader}"><Setter Property="Background" Value="#F3F4F6"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="8,6"/><Setter Property="BorderBrush" Value="#D1D5DB"/><Setter Property="BorderThickness" Value="0,0,1,1"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type DataGridColumnHeader}"><Grid><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/></Border><Thumb x:Name="PART_RightHeaderGripper" Width="5" HorizontalAlignment="Right" Cursor="SizeWE" Background="Transparent"/><Thumb x:Name="PART_LeftHeaderGripper" Width="5" HorizontalAlignment="Left" Cursor="SizeWE" Background="Transparent"/></Grid></ControlTemplate></Setter.Value></Setter></Style></DataGrid.ColumnHeaderStyle>
        <DataGrid.CellStyle><Style TargetType="{x:Type DataGridCell}"><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Background" Value="Transparent"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#F7F8FA"/><Setter Property="Foreground" Value="#000000"/><Setter Property="BorderBrush" Value="Transparent"/></Trigger></Style.Triggers></Style></DataGrid.CellStyle>
        <DataGrid.Columns>
-        <DataGridTemplateColumn x:Name="CategoryColumn" Header="카테고리" Width="145" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding CategoryLabel}" VerticalAlignment="Center" TextWrapping="Wrap"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="선택상태" Width="72" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="●" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasQuantity, Converter={StaticResource BoolToVis}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-        <DataGridTextColumn Header="품번" Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
-        <DataGridTextColumn Header="품명" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
-        <DataGridTextColumn Header="설명" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3,0,21"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
-        <DataGridTemplateColumn Header="수량" Width="100"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="{x:Type TextBlock}"><Setter Property="Text" Value="{Binding Quantity, TargetNullValue=''}"/><Style.Triggers><DataTrigger Binding="{Binding IsFixed}" Value="True"><Setter Property="Text" Value="(Default)"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></DataTemplate></DataGridTemplateColumn.CellTemplate><DataGridTemplateColumn.CellEditingTemplate><DataTemplate><TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=False, NotifyOnValidationError=False}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" BorderBrush="Transparent" FocusVisualStyle="{x:Null}" Validation.ErrorTemplate="{x:Null}" Background="Transparent" Padding="3,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate></DataGridTemplateColumn>
+        <DataGridTemplateColumn x:Name="CategoryColumn" Header="Category" Width="145" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding CategoryLabel}" VerticalAlignment="Center" TextWrapping="Wrap"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="Selection" Width="72" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="●" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasQuantity, Converter={StaticResource BoolToVis}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="Part No." Binding="{Binding PartNo}" IsReadOnly="True" Width="1*" MinWidth="110"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+        <DataGridTextColumn Header="Part Name" Binding="{Binding PartName}" IsReadOnly="True" Width="2*" MinWidth="180"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+        <DataGridTextColumn Header="Description" Binding="{Binding Description}" IsReadOnly="True" Width="2*" MinWidth="180"><DataGridTextColumn.ElementStyle><Style TargetType="{x:Type TextBlock}"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="0,3,0,21"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+        <DataGridTemplateColumn Header="Qty" Width="100"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="{x:Type TextBlock}"><Setter Property="Text" Value="{Binding Quantity, TargetNullValue=''}"/><Style.Triggers><DataTrigger Binding="{Binding IsFixed}" Value="True"><Setter Property="Text" Value="(Default)"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></DataTemplate></DataGridTemplateColumn.CellTemplate><DataGridTemplateColumn.CellEditingTemplate><DataTemplate><TextBox Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=False, NotifyOnValidationError=False}" IsReadOnly="{Binding IsFixed}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderThickness="0" BorderBrush="Transparent" FocusVisualStyle="{x:Null}" Validation.ErrorTemplate="{x:Null}" Background="Transparent" Padding="3,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate></DataGridTemplateColumn>
        </DataGrid.Columns>
        </DataGrid>
       </Grid>
