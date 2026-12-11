@@ -112,6 +112,7 @@ public partial class MainWindow : Window
         _equipmentName = equipment.Name;
         var items = _source.GetParts(equipment.Id);
         _lines.Clear();
+        SetCategoryFirstFlags(items);
         foreach (var item in items)
         {
             item.PropertyChanged += (_, args) => Line_PropertyChanged(equipment.Id, args);
@@ -140,13 +141,19 @@ public partial class MainWindow : Window
     private SpecificationProject BuildProject() => new()
     {
         Customer = CustomerBox.Text.Trim(),
+        IncludeCustomer = IncludeCustomerCheck.IsChecked == true,
         ProjectName = ProjectBox.Text.Trim(),
+        IncludeProjectName = IncludeProjectCheck.IsChecked == true,
         ReferenceNo = ReferenceBox.Text.Trim(),
+        IncludeReferenceNo = IncludeReferenceCheck.IsChecked == true,
         PreparedBy = PreparedByBox.Text.Trim(),
+        IncludePreparedBy = IncludePreparedByCheck.IsChecked == true,
         Notes = NotesBox.Text,
         SourceDatabase = _databasePath,
         GroupName = _groupName,
+        IncludeGroupName = true,
         EquipmentName = _equipmentName,
+        IncludeEquipmentName = IncludeEquipmentCheck.IsChecked == true,
         UpdatedAt = DateTime.Now,
         Lines = _lines.Select(x => new SpecificationLine
         {
@@ -163,11 +170,17 @@ public partial class MainWindow : Window
         ProjectBox.Text = project.ProjectName;
         ReferenceBox.Text = project.ReferenceNo;
         PreparedByBox.Text = project.PreparedBy;
+        IncludeCustomerCheck.IsChecked = project.IncludeCustomer;
+        IncludeProjectCheck.IsChecked = project.IncludeProjectName;
+        IncludeReferenceCheck.IsChecked = project.IncludeReferenceNo;
+        IncludePreparedByCheck.IsChecked = project.IncludePreparedBy;
+        IncludeEquipmentCheck.IsChecked = project.IncludeEquipmentName;
         NotesBox.Text = project.Notes;
         _groupName = project.GroupName;
         _equipmentName = project.EquipmentName;
         EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "장비 미선택" : $"{_groupName} / {_equipmentName}";
         _lines.Clear();
+        SetCategoryFirstFlags(project.Lines);
         foreach (var line in project.Lines)
         {
             if (line.IsFixed || string.Equals(line.SelectionCode, "v", StringComparison.OrdinalIgnoreCase))
@@ -206,7 +219,7 @@ public partial class MainWindow : Window
 
     private bool ValidateForExport()
     {
-        if (string.IsNullOrWhiteSpace(CustomerBox.Text))
+        if (IncludeCustomerCheck.IsChecked == true && string.IsNullOrWhiteSpace(CustomerBox.Text))
         {
             MessageBox.Show("고객사를 입력해야 함.", "입력 확인", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
@@ -252,6 +265,10 @@ public partial class MainWindow : Window
 
     private void ResetSelection_Click(object sender, RoutedEventArgs e)
     {
+        if (MessageBox.Show("입력한 수량이 초기화됩니다.", "초기화 확인",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
         PushUndoState();
         _suspendHistory = true;
         var allLines = _equipmentLines.Values.SelectMany(lines => lines)
@@ -371,7 +388,6 @@ public partial class MainWindow : Window
     private void PartsGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
     {
         ApplyFontScaleToTree(e.Row);
-        Dispatcher.BeginInvoke(new Action(UpdateStickyCategory), System.Windows.Threading.DispatcherPriority.Loaded);
         var index = e.Row.Item is SpecificationLine currentLine
             ? _lines.IndexOf(currentLine)
             : -1;
@@ -395,46 +411,7 @@ public partial class MainWindow : Window
                 new MouseWheelEventHandler(PartsScrollViewer_PreviewMouseWheel),
                 true);
         }
-        ApplyFontScaleToTree(this);
-        UpdateStickyCategory();
-    }
-
-    private void PartsScrollViewer_ScrollChanged(object sender, System.Windows.Controls.ScrollChangedEventArgs e)
-    {
-        UpdateStickyCategory();
-    }
-
-    private void UpdateStickyCategory()
-    {
-        if (_partsScrollViewer is null || !PartsGrid.IsLoaded) return;
-
-        DataGridRow? firstVisibleRow = null;
-        var firstVisibleTop = double.MaxValue;
-        foreach (var row in FindVisualChildren<DataGridRow>(PartsGrid))
-        {
-            try
-            {
-                var bounds = row.TransformToAncestor(_partsScrollViewer)
-                    .TransformBounds(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
-                if (bounds.Bottom <= 0 || bounds.Top >= _partsScrollViewer.ViewportHeight) continue;
-                if (bounds.Top < firstVisibleTop)
-                {
-                    firstVisibleTop = bounds.Top;
-                    firstVisibleRow = row;
-                }
-            }
-            catch (InvalidOperationException)
-            {
-                // Ignore rows that are being detached during virtualization.
-            }
-        }
-
-        if (firstVisibleRow?.Item is SpecificationLine line)
-            StickyCategoryText.Text = line.CategoryLabel;
-        else if (PartsGrid.Items.Count > 0 && PartsGrid.Items[0] is SpecificationLine first)
-            StickyCategoryText.Text = first.CategoryLabel;
-        else
-            StickyCategoryText.Text = "카테고리";
+        ApplyFontScaleToTree(PartsGrid);
     }
 
     private void PartsScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -502,7 +479,7 @@ public partial class MainWindow : Window
     {
         _fontScale = Math.Clamp(Math.Round(_fontScale + delta, 2), 0.7, 1.6);
         FontScaleText.Text = $"{_fontScale:P0}";
-        ApplyFontScaleToTree(this);
+        ApplyFontScaleToTree(PartsGrid);
     }
 
     private void ApplyFontScaleToTree(DependencyObject root)
@@ -581,6 +558,17 @@ public partial class MainWindow : Window
             child = System.Windows.Media.VisualTreeHelper.GetParent(child);
         }
         return null;
+    }
+
+    private static void SetCategoryFirstFlags(IList<SpecificationLine> lines)
+    {
+        string? previousCategory = null;
+        foreach (var line in lines)
+        {
+            line.IsCategoryFirst = !string.Equals(
+                previousCategory, line.CategoryLabel, StringComparison.Ordinal);
+            previousCategory = line.CategoryLabel;
+        }
     }
 
     private void ToggleSelectedOnly_Click(object sender, RoutedEventArgs e)
