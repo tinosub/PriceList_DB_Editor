@@ -605,6 +605,7 @@ public partial class MainWindow : Window
         if (!IsInitialized) return;
         _categoryView = CategoryViewRadio.IsChecked == true;
         CategoryTabs.Visibility = _categoryView ? Visibility.Visible : Visibility.Collapsed;
+        CategoryColumn.Visibility = _categoryView ? Visibility.Collapsed : Visibility.Visible;
         _linesView.Refresh();
     }
 
