@@ -14,8 +14,6 @@ namespace AFMSpecificationTool;
 public partial class NoteWindow : Window
 {
     private readonly ObservableCollection<NoteAttachment> _attachments;
-    private bool _loading;
-
     public string NoteContent
     {
         get
@@ -37,7 +35,6 @@ public partial class NoteWindow : Window
 
     public void SetNote(string content, ObservableCollection<NoteAttachment> attachments)
     {
-        _loading = true;
         NoteEditor.Document = new FlowDocument { FontSize = 11 };
         if (!string.IsNullOrWhiteSpace(content))
         {
@@ -54,7 +51,6 @@ public partial class NoteWindow : Window
         }
         if (NoteEditor.Document.Blocks.Count == 0)
             NoteEditor.Document.Blocks.Add(new Paragraph());
-        _loading = false;
         RefreshLineCount();
     }
 
@@ -116,7 +112,8 @@ public partial class NoteWindow : Window
                 var next = position.GetPositionAtOffset(text.Length, LogicalDirection.Forward);
                 if (next is null || next.CompareTo(end) > 0) next = end;
 
-                var currentSize = position.GetPropertyValue(TextElement.FontSizeProperty);
+                var runRange = new TextRange(position, next);
+                var currentSize = runRange.GetPropertyValue(TextElement.FontSizeProperty);
                 var baseSize = currentSize is double size ? size : 11.0;
                 var adjustedSize = Math.Clamp(baseSize * scale, 6.0, 96.0);
                 new TextRange(position, next).ApplyPropertyValue(TextElement.FontSizeProperty, adjustedSize);
