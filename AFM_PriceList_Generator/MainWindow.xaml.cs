@@ -24,7 +24,7 @@ public partial class MainWindow : Window
     private string _databasePath = "";
     private string _groupName = "";
     private string _equipmentName = "";
-    private string _noteMarkdown = "";
+    private string _noteContent = "";
     private readonly ObservableCollection<NoteAttachment> _noteAttachments = new();
     private NoteWindow? _noteWindow;
     private string? _projectFilePath;
@@ -161,7 +161,7 @@ public partial class MainWindow : Window
         PreparedBy = PreparedByBox.Text.Trim(),
         IncludePreparedBy = IncludePreparedByCheck.IsChecked == true,
         Notes = "",
-        NoteMarkdown = _noteWindow?.MarkdownText ?? _noteMarkdown,
+        NoteContent = _noteWindow?.NoteContent ?? _noteContent,
         NoteAttachments = _noteAttachments.ToList(),
         SourceDatabase = _databasePath,
         GroupName = _groupName,
@@ -189,7 +189,7 @@ public partial class MainWindow : Window
         IncludeReferenceCheck.IsChecked = project.IncludeReferenceNo;
         IncludePreparedByCheck.IsChecked = project.IncludePreparedBy;
         IncludeEquipmentCheck.IsChecked = project.IncludeEquipmentName;
-        _noteMarkdown = project.NoteMarkdown ?? project.Notes ?? "";
+        _noteContent = !string.IsNullOrWhiteSpace(project.NoteContent) ? project.NoteContent : project.NoteMarkdown ?? project.Notes ?? "";
         _noteAttachments.Clear();
         foreach (var attachment in project.NoteAttachments ?? new List<NoteAttachment>())
         {
@@ -198,7 +198,7 @@ public partial class MainWindow : Window
                 : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_projectFilePath)!, attachment.RelativePath));
             _noteAttachments.Add(attachment);
         }
-        if (_noteWindow is not null) _noteWindow.SetNote(_noteMarkdown, _noteAttachments);
+        if (_noteWindow is not null) _noteWindow.SetNote(_noteContent, _noteAttachments);
         _groupName = project.GroupName;
         _equipmentName = project.EquipmentName;
         EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "No equipment selected" : $"{_groupName} / {_equipmentName}";
@@ -728,7 +728,7 @@ public partial class MainWindow : Window
     {
         if (_noteWindow is null)
         {
-            _noteWindow = new NoteWindow(_noteMarkdown, _noteAttachments);
+            _noteWindow = new NoteWindow(_noteContent, _noteAttachments);
             _noteWindow.Owner = this;
             _noteWindow.Closed += (_, _) => _noteWindow = null;
         }
