@@ -722,14 +722,18 @@ public partial class MainWindow : Window
             _documentHeaderWindow.Owner = this;
             _documentHeaderWindow.Confirmed += DocumentHeaderWindow_Confirmed;
             _documentHeaderWindow.Closed += (_, _) => _documentHeaderWindow = null;
+            _documentHeaderWindow.SetValues(
+                _customer, _includeCustomer,
+                _project, _includeProject,
+                _referenceNo, _includeReferenceNo,
+                _preparedBy, _includePreparedBy,
+                GetEquipmentHeaderText(), _includeEquipment);
+        }
+        else
+        {
+            _documentHeaderWindow.SetEquipmentText(GetEquipmentHeaderText());
         }
 
-        _documentHeaderWindow.SetValues(
-            _customer, _includeCustomer,
-            _project, _includeProject,
-            _referenceNo, _includeReferenceNo,
-            _preparedBy, _includePreparedBy,
-            GetEquipmentHeaderText(), _includeEquipment);
         _documentHeaderWindow.Show();
         _documentHeaderWindow.Activate();
     }
