@@ -482,12 +482,13 @@ public partial class MainWindow : Window
 
     private void PartsGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
     {
-        var index = e.Row.Item is SpecificationLine currentLine
-            ? _lines.IndexOf(currentLine)
-            : -1;
+        var index = PartsGrid.ItemContainerGenerator.IndexFromContainer(e.Row);
         var hasCategoryBoundary = index > 0
-            && index < _lines.Count
-            && !string.Equals(_lines[index - 1].CategoryLabel, _lines[index].CategoryLabel, StringComparison.Ordinal);
+            && index < _linesView.Cast<SpecificationLine>().Count()
+            && !string.Equals(
+                ((SpecificationLine)_linesView.GetItemAt(index - 1)).CategoryLabel,
+                ((SpecificationLine)_linesView.GetItemAt(index)).CategoryLabel,
+                StringComparison.Ordinal);
 
         e.Row.BorderBrush = new System.Windows.Media.SolidColorBrush(
             System.Windows.Media.Color.FromRgb(156, 163, 175));
