@@ -10,18 +10,18 @@ public sealed class SourceDbService
 
     public void SetDatabase(string path)
     {
-        if (!File.Exists(path)) throw new FileNotFoundException("DB 파일을 찾을 수 없음", path);
+        if (!File.Exists(path)) throw new FileNotFoundException("Database file not found.", path);
         _path = Path.GetFullPath(path);
         using var connection = Open();
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT name FROM sqlite_master WHERE type='table' AND name='EquipmentGroup'";
         if (command.ExecuteScalar() is null)
-            throw new InvalidDataException("선택한 파일에 EquipmentGroup 테이블이 없음");
+            throw new InvalidDataException("The selected database does not contain the EquipmentGroup table.");
     }
 
     private SqliteConnection Open()
     {
-        if (string.IsNullOrWhiteSpace(_path)) throw new InvalidOperationException("기준 DB가 지정되지 않음");
+        if (string.IsNullOrWhiteSpace(_path)) throw new InvalidOperationException("No source database has been configured.");
         var connection = new SqliteConnection(new SqliteConnectionStringBuilder
         {
             DataSource = _path,
