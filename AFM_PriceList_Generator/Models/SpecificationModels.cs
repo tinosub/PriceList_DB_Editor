@@ -65,6 +65,14 @@ public sealed class SpecificationProject
     public bool IncludeReferenceNo { get; set; } = false;
     public string PreparedBy { get; set; } = "";
     public bool IncludePreparedBy { get; set; } = false;
+    public string Delivery { get; set; } = "";
+    public bool IncludeDelivery { get; set; } = false;
+    public string Payment { get; set; } = "";
+    public bool IncludePayment { get; set; } = false;
+    public string WarrantPeriod { get; set; } = "";
+    public bool IncludeWarrantPeriod { get; set; } = false;
+    public string Validity { get; set; } = "";
+    public bool IncludeValidity { get; set; } = false;
     public string Notes { get; set; } = "";
     public string NoteMarkdown { get; set; } = "";
     public string NoteContent { get; set; } = "";
