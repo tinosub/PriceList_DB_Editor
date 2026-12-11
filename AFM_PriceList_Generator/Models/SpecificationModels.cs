@@ -58,19 +58,19 @@ public sealed class SpecificationLine : INotifyPropertyChanged
 public sealed class SpecificationProject
 {
     public string Customer { get; set; } = "";
-    public bool IncludeCustomer { get; set; } = true;
+    public bool IncludeCustomer { get; set; } = false;
     public string ProjectName { get; set; } = "";
-    public bool IncludeProjectName { get; set; } = true;
+    public bool IncludeProjectName { get; set; } = false;
     public string ReferenceNo { get; set; } = "";
-    public bool IncludeReferenceNo { get; set; } = true;
+    public bool IncludeReferenceNo { get; set; } = false;
     public string PreparedBy { get; set; } = "";
-    public bool IncludePreparedBy { get; set; } = true;
+    public bool IncludePreparedBy { get; set; } = false;
     public string Notes { get; set; } = "";
     public string SourceDatabase { get; set; } = "";
     public string GroupName { get; set; } = "";
-    public bool IncludeGroupName { get; set; } = true;
+    public bool IncludeGroupName { get; set; } = false;
     public string EquipmentName { get; set; } = "";
-    public bool IncludeEquipmentName { get; set; } = true;
+    public bool IncludeEquipmentName { get; set; } = false;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
     public List<SpecificationLine> Lines { get; set; } = new();
 }
