@@ -1,29 +1,29 @@
-# AFM Specification Tool
+# ParkSystems PriceList Configurator
 
-AFM 고객 사양 협의 및 최종 문서 생성용 Windows 데스크톱 프로그램.
+Windows desktop application for configuring customer-specific product specifications and generating final price-list documents.
 
-## 구성
+## Technology
 - .NET 8 WPF / ModernWpf
-- 기존 PriceList_DB_Editor의 SQLite DB를 읽기 전용으로 연결
-- 고객별 사양 선택 및 프로젝트 JSON 저장
-- XLSX 출력: ClosedXML
-- PDF 출력: QuestPDF
+- Read-only connection to the SQLite database used by PriceList_DB_Editor
+- Customer-specific specification selection and project JSON files
+- XLSX export with ClosedXML
+- PDF export with QuestPDF
 
-## 실행
-1. Visual Studio 2022 또는 .NET 8 SDK가 설치된 Windows 환경에서 프로젝트를 엶.
-2. NuGet 패키지를 복원함.
-3. 실행 후 '기준 DB 연결'에서 기존 프로그램의 pricelist.db를 선택함.
-4. 제품 그룹과 장비를 선택하고 고객 요구 사양의 선택란 및 수량을 입력함.
-5. 프로젝트를 저장하거나 XLSX/PDF를 출력함.
+## Run
+1. Open the project in Visual Studio 2022 or on a Windows environment with the .NET 8 SDK installed.
+2. Restore the NuGet packages.
+3. Launch the application and select the existing `pricelist.db` using **Connect Database**.
+4. Select a product group and product configuration, then enter item quantities as required.
+5. Save the project or export it as XLSX/PDF.
 
-## 데이터 안전
-기준 DB는 SQLite ReadOnly 모드로 연결함. 신규 프로그램에서 원본 DB를 수정하지 않음.
-고객별 프로젝트는 별도 JSON 파일로 저장함.
+## Data Safety
+The source database is opened in SQLite read-only mode. This application does not modify the source database.
+Each customer project is saved separately as a JSON file.
 
-## 선택 코드 처리
-- 숫자(1 이상): 기본수량구성으로 자동 선택하고 해당 숫자를 초기 수량으로 적용함.
-- 0: 고객 자유선택 항목으로 기본 미선택 상태임.
-- v: 기본구성(변경불가) 항목으로 자동 선택하며 선택 해제를 제한함.
+## Selection Codes
+- Numeric value (1 or greater): automatically selected with that value as the initial quantity.
+- `0`: optional item, not selected by default.
+- `v`: mandatory item, always included and cannot be deselected.
 
-## 초기 버전 범위
-현재 버전은 그룹/장비/부품 목록 조회, 필수/선택 항목 구분, 수량 지정, 협의 메모, 프로젝트 JSON 저장/열기, XLSX/PDF 출력을 제공함. 가격 계산과 고객사별 문서 템플릿, 호환성 규칙은 후속 업무 규칙 정의 범위임.
+## Current Scope
+The application supports product group/configuration browsing, mandatory and optional item handling, quantity entry, notes and attachments, project JSON save/open, and XLSX/PDF export. Pricing calculations, customer-specific document templates, and compatibility rules are outside the current scope.
