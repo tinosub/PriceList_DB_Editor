@@ -500,7 +500,6 @@ public partial class MainWindow : Window
     {
         // Keep font scaling work out of the per-row virtualization path.
         ApplyFontScaleToTree(PartsGrid);
-        ApplyFontScaleToTree(HeaderFieldsGrid);
     }
 
     private void PartsGrid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -534,6 +533,15 @@ public partial class MainWindow : Window
         }), System.Windows.Threading.DispatcherPriority.Input);
     }
 
+    private void PartsGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if ((Keyboard.Modifiers & ModifierKeys.Control) != ModifierKeys.Control)
+            return;
+
+        ChangeFontScale(e.Delta > 0 ? 0.1 : -0.1);
+        e.Handled = true;
+    }
+
     private void FontSmaller_Click(object sender, RoutedEventArgs e) => ChangeFontScale(-0.1);
     private void FontLarger_Click(object sender, RoutedEventArgs e) => ChangeFontScale(0.1);
 
@@ -542,7 +550,7 @@ public partial class MainWindow : Window
         _fontScale = Math.Clamp(Math.Round(_fontScale + delta, 2), 0.7, 1.6);
         FontScaleText.Text = $"{_fontScale:P0}";
         PartsGrid.FontSize = 11 * _fontScale;
-        ApplyFontScaleToTree(HeaderFieldsGrid);
+        ApplyFontScaleToTree(PartsGrid);
     }
 
     private void ApplyFontScaleToTree(DependencyObject root)
