@@ -21,12 +21,12 @@ public static class DocumentExportService
         sheet.Cell("A1").Value = "AFM CUSTOMER SPECIFICATION";
         sheet.Range("A1:F1").Merge().Style.Font.Bold = true;
         sheet.Range("A1:F1").Style.Font.FontSize = 16;
-        sheet.Cell("A3").Value = "Customer"; sheet.Cell("B3").Value = project.Customer;
-        sheet.Cell("D3").Value = "Project"; sheet.Cell("E3").Value = project.ProjectName;
-        sheet.Cell("A4").Value = "Reference No."; sheet.Cell("B4").Value = project.ReferenceNo;
-        sheet.Cell("D4").Value = "Prepared By"; sheet.Cell("E4").Value = project.PreparedBy;
-        sheet.Cell("A5").Value = "Product Group"; sheet.Cell("B5").Value = groupName;
-        sheet.Cell("D5").Value = "Equipment"; sheet.Cell("E5").Value = equipmentName;
+        if (project.IncludeCustomer) { sheet.Cell("A3").Value = "Customer"; sheet.Cell("B3").Value = project.Customer; }
+        if (project.IncludeProjectName) { sheet.Cell("D3").Value = "Project"; sheet.Cell("E3").Value = project.ProjectName; }
+        if (project.IncludeReferenceNo) { sheet.Cell("A4").Value = "Reference No."; sheet.Cell("B4").Value = project.ReferenceNo; }
+        if (project.IncludePreparedBy) { sheet.Cell("D4").Value = "Prepared By"; sheet.Cell("E4").Value = project.PreparedBy; }
+        if (project.IncludeGroupName) { sheet.Cell("A5").Value = "Product Group"; sheet.Cell("B5").Value = groupName; }
+        if (project.IncludeEquipmentName) { sheet.Cell("D5").Value = "Equipment"; sheet.Cell("E5").Value = equipmentName; }
         sheet.Cell("A7").Value = "No.";
         sheet.Cell("B7").Value = "Category";
         sheet.Cell("C7").Value = "Part No.";
@@ -77,18 +77,23 @@ public static class DocumentExportService
                 });
                 page.Content().PaddingVertical(12).Column(col =>
                 {
-                    col.Item().Row(row =>
+                    var metadata = new List<string>();
+                    if (project.IncludeCustomer) metadata.Add($"Customer: {project.Customer}");
+                    if (project.IncludeProjectName) metadata.Add($"Project: {project.ProjectName}");
+                    if (project.IncludeReferenceNo) metadata.Add($"Reference: {project.ReferenceNo}");
+                    if (project.IncludeGroupName) metadata.Add($"Group: {groupName}");
+                    if (project.IncludeEquipmentName) metadata.Add($"Equipment: {equipmentName}");
+                    if (project.IncludePreparedBy) metadata.Add($"Prepared by: {project.PreparedBy}");
+                    foreach (var metadataLine in metadata.Chunk(3))
                     {
-                        row.RelativeItem().Text($"Customer: {project.Customer}");
-                        row.RelativeItem().Text($"Project: {project.ProjectName}");
-                        row.RelativeItem().Text($"Reference: {project.ReferenceNo}");
-                    });
-                    col.Item().PaddingTop(4).Row(row =>
-                    {
-                        row.RelativeItem().Text($"Group: {groupName}");
-                        row.RelativeItem().Text($"Equipment: {equipmentName}");
-                        row.RelativeItem().Text($"Prepared by: {project.PreparedBy}");
-                    });
+                        col.Item().PaddingTop(4).Row(row =>
+                        {
+                            foreach (var value in metadataLine)
+                                row.RelativeItem().Text(value);
+                            for (var i = metadataLine.Length; i < 3; i++)
+                                row.RelativeItem();
+                        });
+                    }
                     col.Item().PaddingTop(12).Table(table =>
                     {
                         table.ColumnsDefinition(columns =>
