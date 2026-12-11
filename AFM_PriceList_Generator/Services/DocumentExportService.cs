@@ -27,19 +27,23 @@ public static class DocumentExportService
         if (project.IncludePreparedBy) { sheet.Cell("D4").Value = "Prepared By"; sheet.Cell("E4").Value = project.PreparedBy; }
         if (project.IncludeGroupName) { sheet.Cell("A5").Value = "Product Group"; sheet.Cell("B5").Value = groupName; }
         if (project.IncludeEquipmentName) { sheet.Cell("D5").Value = "Equipment"; sheet.Cell("E5").Value = equipmentName; }
-        sheet.Cell("A7").Value = "No.";
-        sheet.Cell("B7").Value = "Category";
-        sheet.Cell("C7").Value = "Part No.";
-        sheet.Cell("D7").Value = "Part Name";
-        sheet.Cell("E7").Value = "Description";
-        sheet.Cell("F7").Value = "Qty";
-        var header = sheet.Range("A7:F7");
+        if (project.IncludeDelivery) { sheet.Cell("A6").Value = "Delivery"; sheet.Cell("B6").Value = project.Delivery; }
+        if (project.IncludePayment) { sheet.Cell("D6").Value = "Payment"; sheet.Cell("E6").Value = project.Payment; }
+        if (project.IncludeWarrantPeriod) { sheet.Cell("A7").Value = "Warrant Period"; sheet.Cell("B7").Value = project.WarrantPeriod; }
+        if (project.IncludeValidity) { sheet.Cell("D7").Value = "Validity"; sheet.Cell("E7").Value = project.Validity; }
+        sheet.Cell("A9").Value = "No.";
+        sheet.Cell("B9").Value = "Category";
+        sheet.Cell("C9").Value = "Part No.";
+        sheet.Cell("D9").Value = "Part Name";
+        sheet.Cell("E9").Value = "Description";
+        sheet.Cell("F9").Value = "Qty";
+        var header = sheet.Range("A9:F9");
         header.Style.Font.Bold = true;
         header.Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F3F5");
-        var row = 8;
+        var row = 10;
         foreach (var item in lines)
         {
-            sheet.Cell(row, 1).Value = row - 7;
+            sheet.Cell(row, 1).Value = row - 9;
             sheet.Cell(row, 2).Value = string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel;
             sheet.Cell(row, 3).Value = item.PartNo;
             sheet.Cell(row, 4).Value = item.PartName;
@@ -54,7 +58,7 @@ public static class DocumentExportService
         sheet.Columns().AdjustToContents();
         sheet.Column(6).Width = 55;
         sheet.Column(4).Width = Math.Max(sheet.Column(4).Width, 28);
-        sheet.SheetView.FreezeRows(7);
+        sheet.SheetView.FreezeRows(9);
         sheet.RangeUsed()!.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
         sheet.RangeUsed()!.Style.Border.InsideBorder = XLBorderStyleValues.Hair;
         workbook.SaveAs(path);
@@ -84,6 +88,10 @@ public static class DocumentExportService
                     if (project.IncludeGroupName) metadata.Add($"Group: {groupName}");
                     if (project.IncludeEquipmentName) metadata.Add($"Equipment: {equipmentName}");
                     if (project.IncludePreparedBy) metadata.Add($"Prepared by: {project.PreparedBy}");
+                    if (project.IncludeDelivery) metadata.Add($"Delivery: {project.Delivery}");
+                    if (project.IncludePayment) metadata.Add($"Payment: {project.Payment}");
+                    if (project.IncludeWarrantPeriod) metadata.Add($"Warrant Period: {project.WarrantPeriod}");
+                    if (project.IncludeValidity) metadata.Add($"Validity: {project.Validity}");
                     foreach (var metadataLine in metadata.Chunk(3))
                     {
                         col.Item().PaddingTop(4).Row(row =>
