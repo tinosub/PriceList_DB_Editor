@@ -27,37 +27,28 @@
   <Grid Margin="6">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <Border Grid.Row="0" Style="{StaticResource Card}" Padding="12,8">
-    <Grid x:Name="HeaderFieldsGrid">
+    <Grid>
      <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="0.85*"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="2*"/>
+      <ColumnDefinition Width="155"/>
+      <ColumnDefinition Width="190"/>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="*"/>
+      <ColumnDefinition Width="Auto"/>
      </Grid.ColumnDefinitions>
-     <StackPanel Grid.Column="0" Margin="4">
-      <CheckBox x:Name="IncludeCustomerCheck" Content="Customer" IsChecked="False" FontSize="11"/>
-      <TextBox x:Name="CustomerBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludeCustomerCheck}" FontSize="11"/>
+     <StackPanel Grid.Column="0" Margin="4,0">
+      <TextBlock Text="Product Group" FontSize="11"/>
+      <ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" SelectionChanged="GroupCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/>
      </StackPanel>
-     <StackPanel Grid.Column="1" Margin="4">
-      <CheckBox x:Name="IncludeProjectCheck" Content="Project" IsChecked="False" FontSize="11"/>
-      <TextBox x:Name="ProjectBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludeProjectCheck}" FontSize="11"/>
+     <StackPanel Grid.Column="1" Margin="4,0">
+      <TextBlock Text="Product Configuration" FontSize="11"/>
+      <ComboBox x:Name="EquipmentCombo" DisplayMemberPath="Name" SelectionChanged="EquipmentCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/>
      </StackPanel>
-     <StackPanel Grid.Column="2" Margin="4">
-      <CheckBox x:Name="IncludeReferenceCheck" Content="Reference No." IsChecked="False" FontSize="11"/>
-      <TextBox x:Name="ReferenceBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludeReferenceCheck}" FontSize="11"/>
+     <Button Grid.Column="2" Content="Note" Click="OpenNote_Click" VerticalAlignment="Bottom" MinWidth="76" Height="30" Margin="8,0,4,0" FontSize="11"/>
+     <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="4,0">
+      <Button Content="Document header" Click="OpenDocumentHeader_Click" Height="30" MinWidth="112" FontSize="11"/>
+      <TextBlock x:Name="DocumentHeaderSummary" Margin="7,0,0,4" VerticalAlignment="Bottom" FontSize="9" Foreground="#9CA3AF"/>
      </StackPanel>
-     <StackPanel Grid.Column="3" Margin="4">
-      <CheckBox x:Name="IncludePreparedByCheck" Content="Prepared By" IsChecked="False" FontSize="11"/>
-      <TextBox x:Name="PreparedByBox" Height="30" VerticalContentAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=IncludePreparedByCheck}" FontSize="11"/>
-     </StackPanel>
-     <StackPanel Grid.Column="4" Margin="4">
-      <CheckBox x:Name="IncludeEquipmentCheck" Content="Equipment" IsChecked="False" FontSize="11"/>
-      <TextBlock x:Name="EquipmentSummary" FontSize="11" Text="Not selected" VerticalAlignment="Center" Margin="0,5" IsEnabled="{Binding IsChecked, ElementName=IncludeEquipmentCheck}"/>
-     </StackPanel>
-     <Grid Grid.Column="5" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Margin="4,0,0,0">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="155"/><ColumnDefinition Width="175"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <StackPanel Grid.Column="0" Margin="4,0"><TextBlock Text="Product Group" FontSize="11"/><ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" SelectionChanged="GroupCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/></StackPanel>
-      <StackPanel Grid.Column="1" Margin="4,0,0,0"><TextBlock Text="Product Configuration" FontSize="11"/><ComboBox x:Name="EquipmentCombo" DisplayMemberPath="Name" SelectionChanged="EquipmentCombo_SelectionChanged" Height="30" HorizontalAlignment="Stretch" FontSize="11"/></StackPanel>
-      <Button Grid.Column="2" Content="Note" Click="OpenNote_Click" HorizontalAlignment="Right" VerticalAlignment="Bottom" MinWidth="76" Height="30" Margin="8,0,4,0" FontSize="11"/>
-     </Grid>
-    </Grid>
+    </Grid>rid>
    </Border>
    <Grid Grid.Row="1">
     <Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions>
