@@ -151,7 +151,7 @@ public partial class MainWindow : Window
         Notes = NotesBox.Text,
         SourceDatabase = _databasePath,
         GroupName = _groupName,
-        IncludeGroupName = true,
+        IncludeGroupName = IncludeEquipmentCheck.IsChecked == true,
         EquipmentName = _equipmentName,
         IncludeEquipmentName = IncludeEquipmentCheck.IsChecked == true,
         UpdatedAt = DateTime.Now,
@@ -575,6 +575,23 @@ public partial class MainWindow : Window
         _showSelectedOnly = !_showSelectedOnly;
         SelectedOnlyButton.Content = _showSelectedOnly ? "전체보기" : "선택한 항목만 보기";
         _linesView.Refresh();
+        RefreshCategoryFirstFlags();
+    }
+
+    private void RefreshCategoryFirstFlags()
+    {
+        foreach (var line in _lines)
+            line.IsCategoryFirst = false;
+
+        string? previousCategory = null;
+        foreach (var line in _linesView.Cast<SpecificationLine>())
+        {
+            line.IsCategoryFirst = !string.Equals(
+                previousCategory, line.CategoryLabel, StringComparison.Ordinal);
+            previousCategory = line.CategoryLabel;
+        }
+
+        PartsGrid.Items.Refresh();
     }
 
     private void ClearQuantity_Click(object sender, RoutedEventArgs e)
@@ -596,6 +613,7 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(new Action(() =>
         {
             if (_showSelectedOnly) _linesView.Refresh();
+            RefreshCategoryFirstFlags();
             UpdateCount();
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
