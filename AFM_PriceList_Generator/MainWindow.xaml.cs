@@ -325,6 +325,11 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Enter)
         {
+            if (editor is not null)
+            {
+                editor.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+            }
+
             PartsGrid.CommitEdit(DataGridEditingUnit.Cell, true);
             PartsGrid.CommitEdit(DataGridEditingUnit.Row, true);
             QueueFilterRefresh();
