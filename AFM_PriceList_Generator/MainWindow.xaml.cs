@@ -515,7 +515,7 @@ public partial class MainWindow : Window
         if (element is FrameworkElement frameworkElement)
         {
             if (!_baseFontSizes.ContainsKey(frameworkElement))
-                _baseFontSizes[frameworkElement] = frameworkElement.FontSize;
+                _baseFontSizes[frameworkElement] = frameworkElement.FontSize / _fontScale;
             frameworkElement.FontSize = _baseFontSizes[frameworkElement] * _fontScale;
         }
 
