@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private int? _currentEquipmentId;
     private readonly Dictionary<int, List<SpecificationLine>> _equipmentLines = new();
     private readonly Stack<Dictionary<int, Dictionary<int, double?>>> _undoStack = new();
+    private const int MaxUndoHistory = 50;
     private Dictionary<int, Dictionary<int, double?>> _lastState = new();
     private bool _suspendHistory;
     private readonly Dictionary<FrameworkElement, double> _baseFontSizes = new();
@@ -402,6 +403,13 @@ public partial class MainWindow : Window
 
     private void PushUndoState()
     {
+        if (_undoStack.Count >= MaxUndoHistory)
+        {
+            var retained = _undoStack.Take(MaxUndoHistory - 1).Reverse().ToList();
+            _undoStack.Clear();
+            foreach (var state in retained) _undoStack.Push(state);
+        }
+
         _undoStack.Push(_lastState.ToDictionary(
             item => item.Key,
             item => new Dictionary<int, double?>(item.Value)));
