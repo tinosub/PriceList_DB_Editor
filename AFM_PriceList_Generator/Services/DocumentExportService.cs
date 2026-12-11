@@ -17,8 +17,8 @@ public static class DocumentExportService
     {
         var lines = project.Lines.Where(x => x.Included).OrderBy(x => x.SortOrder).ToList();
         using var workbook = new XLWorkbook();
-        var sheet = workbook.Worksheets.Add("AFM Specification");
-        sheet.Cell("A1").Value = "AFM CUSTOMER SPECIFICATION";
+        var sheet = workbook.Worksheets.Add("ParkSystems Price List");
+        sheet.Cell("A1").Value = "PARKSYSTEMS PRICE LIST CONFIGURATION";
         sheet.Range("A1:F1").Merge().Style.Font.Bold = true;
         sheet.Range("A1:F1").Style.Font.FontSize = 16;
         if (project.IncludeCustomer) { sheet.Cell("A3").Value = "Customer"; sheet.Cell("B3").Value = project.Customer; }
@@ -72,7 +72,7 @@ public static class DocumentExportService
                 page.DefaultTextStyle(x => x.FontSize(9));
                 page.Header().Column(col =>
                 {
-                    col.Item().Text("AFM CUSTOMER SPECIFICATION").FontSize(18).Bold();
+                    col.Item().Text("PARKSYSTEMS PRICE LIST CONFIGURATION").FontSize(18).Bold();
                     col.Item().PaddingTop(5).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
                 });
                 page.Content().PaddingVertical(12).Column(col =>
