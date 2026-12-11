@@ -413,6 +413,7 @@ public partial class MainWindow : Window
                 true);
         }
         ApplyFontScaleToTree(PartsGrid);
+        ApplyFontScaleToTree(HeaderFieldsGrid);
     }
 
     private void PartsScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -490,6 +491,7 @@ public partial class MainWindow : Window
         _fontScale = Math.Clamp(Math.Round(_fontScale + delta, 2), 0.7, 1.6);
         FontScaleText.Text = $"{_fontScale:P0}";
         ApplyFontScaleToTree(PartsGrid);
+        ApplyFontScaleToTree(HeaderFieldsGrid);
     }
 
     private void ApplyFontScaleToTree(DependencyObject root)
