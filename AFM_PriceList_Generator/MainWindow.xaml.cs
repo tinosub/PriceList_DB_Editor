@@ -120,6 +120,7 @@ public partial class MainWindow : Window
         }
         _currentEquipmentId = equipment.Id;
         _equipmentLines[equipment.Id] = _lines.ToList();
+        RefreshCategoryFirstFlags();
         _lastState = CaptureState();
         EquipmentSummary.Text = $"{_groupName} / {_equipmentName}";
         StatusText.Text = $"장비 목록 로드 완료: {items.Count}개 항목";
@@ -188,6 +189,7 @@ public partial class MainWindow : Window
             line.PropertyChanged += (_, _) => UpdateCount();
             _lines.Add(line);
         }
+        RefreshCategoryFirstFlags();
         UpdateCount();
     }
 
