@@ -38,7 +38,7 @@ public partial class NoteWindow : Window
         if (!_loading) RefreshLineCount();
     }
 
-    private void RefreshLineCount() => LineCountText.Text = $"행 {Math.Max(1, MarkdownEditor.LineCount)}";
+    private void RefreshLineCount() => LineCountText.Text = $"Line {Math.Max(1, MarkdownEditor.LineCount)}";
 
     private void FontSmaller_Click(object sender, RoutedEventArgs e) => ChangeFontSize(-1);
     private void FontLarger_Click(object sender, RoutedEventArgs e) => ChangeFontSize(1);
@@ -52,7 +52,7 @@ public partial class NoteWindow : Window
 
     private void AddAttachment_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Title = "첨부할 파일 선택", Filter = "모든 파일 (*.*)|*.*", Multiselect = true };
+        var dialog = new OpenFileDialog { Title = "Select Files to Attach", Filter = "All Files (*.*)|*.*", Multiselect = true };
         if (dialog.ShowDialog(this) != true) return;
         foreach (var path in dialog.FileNames)
             _attachments.Add(new NoteAttachment { FileName = Path.GetFileName(path), LocalPath = path });
@@ -69,7 +69,7 @@ public partial class NoteWindow : Window
         if (AttachmentList.SelectedItem is not NoteAttachment attachment) return;
         if (!File.Exists(attachment.LocalPath))
         {
-            MessageBox.Show("첨부파일을 찾을 수 없음. 프로젝트 파일과 연결된 첨부 폴더를 확인해야 함.", "첨부파일", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("The attachment could not be found. Check the attachments folder associated with the project file.", "Attachment", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         Process.Start(new ProcessStartInfo(attachment.LocalPath) { UseShellExecute = true });
