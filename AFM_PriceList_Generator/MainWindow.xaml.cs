@@ -603,20 +603,35 @@ public partial class MainWindow : Window
         var categories = _lines.OrderBy(line => line.SortOrder).ThenBy(line => line.PartId)
             .Select(line => line.CategoryLabel ?? "")
             .Distinct(StringComparer.Ordinal).ToList();
-        CategoryTabs.Items.Clear();
-        foreach (var category in categories)
-            CategoryTabs.Items.Add(string.IsNullOrWhiteSpace(category) ? "미분류" : category);
-
+        CategoryTagsPanel.Children.Clear();
         if (categories.Count == 0)
         {
             _activeCategoryLabel = null;
-            CategoryTabs.SelectedIndex = -1;
         }
         else
         {
-            var index = categories.FindIndex(category => string.Equals(category, previous, StringComparison.Ordinal));
-            CategoryTabs.SelectedIndex = index >= 0 ? index : 0;
-            _activeCategoryLabel = categories[CategoryTabs.SelectedIndex];
+            _activeCategoryLabel = categories.FirstOrDefault(category => string.Equals(category, previous, StringComparison.Ordinal)) ?? categories[0];
+            foreach (var category in categories)
+            {
+                var tag = new Button
+                {
+                    Content = string.IsNullOrWhiteSpace(category) ? "미분류" : category,
+                    Tag = category,
+                    FontSize = 11,
+                    Padding = new Thickness(10, 5, 10, 5),
+                    Margin = new Thickness(0, 0, 6, 6),
+                    MaxWidth = 220,
+                    MinHeight = 28,
+                    ToolTip = string.IsNullOrWhiteSpace(category) ? "미분류" : category,
+                    BorderThickness = new Thickness(1),
+                    BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(209, 213, 219)),
+                    Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(243, 244, 246)),
+                    Foreground = System.Windows.Media.Brushes.Black
+                };
+                tag.Click += CategoryTag_Click;
+                CategoryTagsPanel.Children.Add(tag);
+            }
+            UpdateCategoryTagStyles();
         }
         _linesView.Refresh();
     }
@@ -625,20 +640,33 @@ public partial class MainWindow : Window
     {
         if (!IsInitialized) return;
         _categoryView = CategoryViewRadio.IsChecked == true;
-        CategoryTabs.Visibility = _categoryView ? Visibility.Visible : Visibility.Collapsed;
+        CategoryTagsScroll.Visibility = _categoryView ? Visibility.Visible : Visibility.Collapsed;
         CategoryColumn.Visibility = _categoryView ? Visibility.Collapsed : Visibility.Visible;
         _linesView.Refresh();
     }
 
-    private void CategoryTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void CategoryTag_Click(object sender, RoutedEventArgs e)
     {
-        if (e.Source != CategoryTabs || CategoryTabs.SelectedIndex < 0) return;
-        var categories = _lines.OrderBy(line => line.SortOrder).ThenBy(line => line.PartId)
-            .Select(line => line.CategoryLabel ?? "")
-            .Distinct(StringComparer.Ordinal).ToList();
-        if (CategoryTabs.SelectedIndex >= categories.Count) return;
-        _activeCategoryLabel = categories[CategoryTabs.SelectedIndex];
+        if (sender is not Button tag || tag.Tag is not string category) return;
+        _activeCategoryLabel = category;
+        UpdateCategoryTagStyles();
         _linesView.Refresh();
+    }
+
+    private void UpdateCategoryTagStyles()
+    {
+        foreach (var child in CategoryTagsPanel.Children)
+        {
+            if (child is not Button tag || tag.Tag is not string category) continue;
+            var selected = string.Equals(category, _activeCategoryLabel, StringComparison.Ordinal);
+            tag.Background = new System.Windows.Media.SolidColorBrush(selected
+                ? System.Windows.Media.Color.FromRgb(219, 234, 254)
+                : System.Windows.Media.Color.FromRgb(243, 244, 246));
+            tag.BorderBrush = new System.Windows.Media.SolidColorBrush(selected
+                ? System.Windows.Media.Color.FromRgb(59, 130, 246)
+                : System.Windows.Media.Color.FromRgb(209, 213, 219));
+            tag.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
+        }
     }
 
     private void OpenNote_Click(object sender, RoutedEventArgs e)
