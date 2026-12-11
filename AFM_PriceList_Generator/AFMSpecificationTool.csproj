@@ -6,13 +6,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AFMSpecificationTool</RootNamespace>
-    <AssemblyName>AFM Specification Tool</AssemblyName>
+    <AssemblyName>ParkSystems PriceList Configurator</AssemblyName>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="Assets\parksystems-logo.png" />
     <PackageReference Include="ModernWpfUI" Version="0.9.6" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
     <PackageReference Include="ClosedXML" Version="0.104.2" />
