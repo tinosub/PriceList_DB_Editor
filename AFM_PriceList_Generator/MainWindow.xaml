@@ -49,7 +49,7 @@
      </StackPanel>
      <StackPanel Grid.Column="4" Margin="4">
       <CheckBox x:Name="IncludeEquipmentCheck" Content="기준 장비" IsChecked="True"/>
-      <TextBlock x:Name="EquipmentSummary" Text="미선택" VerticalAlignment="Center" Margin="0,5"/>
+      <TextBlock x:Name="EquipmentSummary" Text="미선택" VerticalAlignment="Center" Margin="0,5" IsEnabled="{Binding IsChecked, ElementName=IncludeEquipmentCheck}"/>
      </StackPanel>
      <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="4,0,0,0">
       <StackPanel Width="155" Margin="4,0"><TextBlock Text="제품 그룹" FontSize="11"/><ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" SelectionChanged="GroupCombo_SelectionChanged" Height="30"/></StackPanel>
