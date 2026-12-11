@@ -1,12 +1,10 @@
 using AFMSpecificationTool.Models;
 using AFMSpecificationTool.Services;
 using Microsoft.Win32;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
-using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -36,12 +34,7 @@ public partial class MainWindow : Window
     private bool _suspendHistory;
     private readonly Dictionary<FrameworkElement, double> _baseFontSizes = new();
     private double _fontScale = 1.0;
-    private System.Windows.Controls.ScrollViewer? _partsScrollViewer;
-    private System.Windows.Threading.DispatcherTimer? _scrollAnimationTimer;
-    private readonly Stopwatch _scrollStopwatch = new();
-    private double _scrollStartOffset;
-    private double _scrollTargetOffset;
-    private const double ScrollAnimationDurationMs = 180;
+    private System.Windows.Threading.DispatcherTimer? _autosaveTimer;
 
     private string AutosavePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -65,6 +58,15 @@ public partial class MainWindow : Window
         };
         PartsGrid.ItemsSource = _linesView;
         foreach (var line in _lines) line.PropertyChanged += (_, _) => UpdateCount();
+        _autosaveTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(900)
+        };
+        _autosaveTimer.Tick += (_, _) =>
+        {
+            _autosaveTimer.Stop();
+            SaveAutosave();
+        };
         TryConnectDefaultDatabase();
         UpdateCount();
     }
@@ -387,8 +389,15 @@ public partial class MainWindow : Window
         if (e.PropertyName != nameof(SpecificationLine.Quantity) || _suspendHistory) return;
         PushUndoState();
         _lastState = CaptureState();
-        SaveAutosave();
+        ScheduleAutosave();
         UpdateCount();
+    }
+
+    private void ScheduleAutosave()
+    {
+        if (_autosaveTimer is null) return;
+        _autosaveTimer.Stop();
+        _autosaveTimer.Start();
     }
 
     private void PushUndoState()
@@ -465,7 +474,6 @@ public partial class MainWindow : Window
 
     private void PartsGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
     {
-        ApplyFontScaleToTree(e.Row);
         var index = e.Row.Item is SpecificationLine currentLine
             ? _lines.IndexOf(currentLine)
             : -1;
@@ -480,56 +488,9 @@ public partial class MainWindow : Window
 
     private void PartsGrid_Loaded(object sender, RoutedEventArgs e)
     {
-        _partsScrollViewer = FindVisualChild<System.Windows.Controls.ScrollViewer>(PartsGrid);
-        if (_partsScrollViewer is not null)
-        {
-            _partsScrollViewer.AddHandler(
-                UIElement.PreviewMouseWheelEvent,
-                new MouseWheelEventHandler(PartsScrollViewer_PreviewMouseWheel),
-                true);
-        }
+        // Keep font scaling work out of the per-row virtualization path.
         ApplyFontScaleToTree(PartsGrid);
         ApplyFontScaleToTree(HeaderFieldsGrid);
-    }
-
-    private void PartsScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
-    {
-        if (_partsScrollViewer is null || _partsScrollViewer.ScrollableHeight <= 0) return;
-
-        var current = _partsScrollViewer.VerticalOffset;
-        _scrollStartOffset = current;
-        _scrollTargetOffset = Math.Clamp(
-            _scrollTargetOffset == 0 || !_scrollStopwatch.IsRunning
-                ? current - (e.Delta / 120d * 90d)
-                : _scrollTargetOffset - (e.Delta / 120d * 90d),
-            0,
-            _partsScrollViewer.ScrollableHeight);
-
-        _scrollStopwatch.Restart();
-        if (_scrollAnimationTimer is null)
-        {
-            _scrollAnimationTimer = new System.Windows.Threading.DispatcherTimer
-            {
-                Interval = TimeSpan.FromMilliseconds(16)
-            };
-            _scrollAnimationTimer.Tick += (_, _) =>
-            {
-                if (_partsScrollViewer is null) return;
-                var progress = Math.Clamp(_scrollStopwatch.Elapsed.TotalMilliseconds / ScrollAnimationDurationMs, 0, 1);
-                var eased = 1 - Math.Pow(1 - progress, 3);
-                var offset = _scrollStartOffset + ((_scrollTargetOffset - _scrollStartOffset) * eased);
-                _partsScrollViewer.ScrollToVerticalOffset(offset);
-                if (progress >= 1)
-                {
-                    _partsScrollViewer.ScrollToVerticalOffset(_scrollTargetOffset);
-                    _scrollAnimationTimer.Stop();
-                    _scrollStopwatch.Stop();
-                }
-            };
-        }
-        _scrollAnimationTimer.Stop();
-        _scrollAnimationTimer.Start();
-        e.Handled = true;
     }
 
     private void PartsGrid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -570,8 +531,8 @@ public partial class MainWindow : Window
     {
         _fontScale = Math.Clamp(Math.Round(_fontScale + delta, 2), 0.7, 1.6);
         FontScaleText.Text = $"{_fontScale:P0}";
-        ApplyFontScaleToTree(PartsGrid);
-        ApplyFontScaleToTree(HeaderFieldsGrid);
+        PartsGrid.FontSize = 11 * _fontScale;
+        HeaderFieldsGrid.FontSize = 11 * _fontScale;
     }
 
     private void ApplyFontScaleToTree(DependencyObject root)
