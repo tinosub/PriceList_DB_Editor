@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -23,6 +24,10 @@ public partial class MainWindow : Window
     private string _databasePath = "";
     private string _groupName = "";
     private string _equipmentName = "";
+    private string _noteMarkdown = "";
+    private readonly ObservableCollection<NoteAttachment> _noteAttachments = new();
+    private NoteWindow? _noteWindow;
+    private string? _projectFilePath;
 
     private int? _currentEquipmentId;
     private readonly Dictionary<int, List<SpecificationLine>> _equipmentLines = new();
@@ -155,7 +160,9 @@ public partial class MainWindow : Window
         IncludeReferenceNo = IncludeReferenceCheck.IsChecked == true,
         PreparedBy = PreparedByBox.Text.Trim(),
         IncludePreparedBy = IncludePreparedByCheck.IsChecked == true,
-        Notes = NotesBox.Text,
+        Notes = "",
+        NoteMarkdown = _noteWindow?.MarkdownText ?? _noteMarkdown,
+        NoteAttachments = _noteAttachments.ToList(),
         SourceDatabase = _databasePath,
         GroupName = _groupName,
         IncludeGroupName = IncludeEquipmentCheck.IsChecked == true,
@@ -182,7 +189,16 @@ public partial class MainWindow : Window
         IncludeReferenceCheck.IsChecked = project.IncludeReferenceNo;
         IncludePreparedByCheck.IsChecked = project.IncludePreparedBy;
         IncludeEquipmentCheck.IsChecked = project.IncludeEquipmentName;
-        NotesBox.Text = project.Notes;
+        _noteMarkdown = project.NoteMarkdown ?? project.Notes ?? "";
+        _noteAttachments.Clear();
+        foreach (var attachment in project.NoteAttachments ?? new List<NoteAttachment>())
+        {
+            attachment.LocalPath = string.IsNullOrWhiteSpace(attachment.RelativePath) || string.IsNullOrWhiteSpace(_projectFilePath)
+                ? ""
+                : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_projectFilePath)!, attachment.RelativePath));
+            _noteAttachments.Add(attachment);
+        }
+        if (_noteWindow is not null) _noteWindow.SetNote(_noteMarkdown, _noteAttachments);
         _groupName = project.GroupName;
         _equipmentName = project.EquipmentName;
         EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "장비 미선택" : $"{_groupName} / {_equipmentName}";
@@ -204,7 +220,10 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true) return;
         try
         {
-            File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(BuildProject(), new JsonSerializerOptions { WriteIndented = true }));
+            var project = BuildProject();
+            SaveNoteAttachments(dialog.FileName, project.NoteAttachments);
+            File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(project, new JsonSerializerOptions { WriteIndented = true }));
+            _projectFilePath = dialog.FileName;
             StatusText.Text = $"프로젝트 저장 완료: {dialog.FileName}";
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "저장 오류", MessageBoxButton.OK, MessageBoxImage.Error); }
@@ -218,6 +237,7 @@ public partial class MainWindow : Window
         {
             var project = JsonSerializer.Deserialize<SpecificationProject>(File.ReadAllText(dialog.FileName))
                 ?? throw new InvalidDataException("프로젝트 파일을 읽을 수 없음");
+            _projectFilePath = dialog.FileName;
             ApplyProject(project);
             StatusText.Text = $"프로젝트 열기 완료: {dialog.FileName}";
         }
@@ -580,7 +600,8 @@ public partial class MainWindow : Window
     private void RefreshCategoryTabs()
     {
         var previous = _activeCategoryLabel;
-        var categories = _lines.Select(line => line.CategoryLabel ?? "")
+        var categories = _lines.OrderBy(line => line.SortOrder).ThenBy(line => line.PartId)
+            .Select(line => line.CategoryLabel ?? "")
             .Distinct(StringComparer.Ordinal).ToList();
         CategoryTabs.Items.Clear();
         foreach (var category in categories)
@@ -612,11 +633,41 @@ public partial class MainWindow : Window
     private void CategoryTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (e.Source != CategoryTabs || CategoryTabs.SelectedIndex < 0) return;
-        var categories = _lines.Select(line => line.CategoryLabel ?? "")
+        var categories = _lines.OrderBy(line => line.SortOrder).ThenBy(line => line.PartId)
+            .Select(line => line.CategoryLabel ?? "")
             .Distinct(StringComparer.Ordinal).ToList();
         if (CategoryTabs.SelectedIndex >= categories.Count) return;
         _activeCategoryLabel = categories[CategoryTabs.SelectedIndex];
         _linesView.Refresh();
+    }
+
+    private void OpenNote_Click(object sender, RoutedEventArgs e)
+    {
+        if (_noteWindow is null)
+        {
+            _noteWindow = new NoteWindow(_noteMarkdown, _noteAttachments);
+            _noteWindow.Owner = this;
+            _noteWindow.Closed += (_, _) => _noteWindow = null;
+        }
+        _noteWindow.Show();
+        _noteWindow.Activate();
+    }
+
+    private static void SaveNoteAttachments(string projectPath, List<NoteAttachment> attachments)
+    {
+        var projectDirectory = Path.GetDirectoryName(Path.GetFullPath(projectPath))!;
+        var attachmentDirectoryName = Path.GetFileName(projectPath) + ".attachments";
+        var attachmentDirectory = Path.Combine(projectDirectory, attachmentDirectoryName);
+        Directory.CreateDirectory(attachmentDirectory);
+        foreach (var attachment in attachments)
+        {
+            if (string.IsNullOrWhiteSpace(attachment.LocalPath) || !File.Exists(attachment.LocalPath))
+                continue;
+            var extension = Path.GetExtension(attachment.LocalPath);
+            var storedName = $"{Guid.NewGuid():N}{extension}";
+            File.Copy(attachment.LocalPath, Path.Combine(attachmentDirectory, storedName), true);
+            attachment.RelativePath = Path.Combine(attachmentDirectoryName, storedName);
+        }
     }
 
     private void ToggleSelectedOnly_Click(object sender, RoutedEventArgs e)
