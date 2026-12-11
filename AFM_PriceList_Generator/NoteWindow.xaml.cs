@@ -133,7 +133,7 @@ public partial class NoteWindow : Window
         var selection = NoteEditor.Selection;
         var start = GetParagraph(selection.Start) ?? GetParagraph(NoteEditor.CaretPosition);
         if (start is null) return;
-        var list = start.Parent as List;
+        var list = (start.Parent as ListItem)?.Parent as List;
         if (list is not null)
         {
             var paragraphs = list.ListItems.SelectMany(item => item.Blocks.OfType<Paragraph>()).ToList();
