@@ -216,7 +216,7 @@ public partial class MainWindow : Window
 
     private void SaveProject_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new SaveFileDialog { Filter = "AFM 프로젝트 (*.afmspec.json)|*.afmspec.json", FileName = "ParkSystems_Project.afmspec.json" };
+        var dialog = new SaveFileDialog { Filter = "ParkSystems Project (*.afmspec.json)|*.afmspec.json", FileName = "ParkSystems_Project.afmspec.json" };
         if (dialog.ShowDialog() != true) return;
         try
         {
@@ -231,7 +231,7 @@ public partial class MainWindow : Window
 
     private void OpenProject_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "AFM 프로젝트 (*.afmspec.json)|*.afmspec.json|JSON (*.json)|*.json" };
+        var dialog = new OpenFileDialog { Filter = "ParkSystems Project (*.afmspec.json)|*.afmspec.json|JSON (*.json)|*.json" };
         if (dialog.ShowDialog() != true) return;
         try
         {
@@ -267,7 +267,7 @@ public partial class MainWindow : Window
     private void ExportExcel_Click(object sender, RoutedEventArgs e)
     {
         if (!ValidateForExport()) return;
-        var dialog = new SaveFileDialog { Filter = "Excel 통합 문서 (*.xlsx)|*.xlsx", FileName = "ParkSystems_PriceList.xlsx" };
+        var dialog = new SaveFileDialog { Filter = "Excel Workbook (*.xlsx)|*.xlsx", FileName = "ParkSystems_PriceList.xlsx" };
         if (dialog.ShowDialog() != true) return;
         try
         {
@@ -280,7 +280,7 @@ public partial class MainWindow : Window
     private void ExportPdf_Click(object sender, RoutedEventArgs e)
     {
         if (!ValidateForExport()) return;
-        var dialog = new SaveFileDialog { Filter = "PDF 문서 (*.pdf)|*.pdf", FileName = "ParkSystems_PriceList.pdf" };
+        var dialog = new SaveFileDialog { Filter = "PDF Document (*.pdf)|*.pdf", FileName = "ParkSystems_PriceList.pdf" };
         if (dialog.ShowDialog() != true) return;
         try
         {
