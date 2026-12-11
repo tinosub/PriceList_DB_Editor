@@ -405,7 +405,6 @@ public partial class MainWindow : Window
         _partsScrollViewer = FindVisualChild<System.Windows.Controls.ScrollViewer>(PartsGrid);
         if (_partsScrollViewer is not null)
         {
-            _partsScrollViewer.ScrollChanged += PartsScrollViewer_ScrollChanged;
             _partsScrollViewer.AddHandler(
                 UIElement.PreviewMouseWheelEvent,
                 new MouseWheelEventHandler(PartsScrollViewer_PreviewMouseWheel),
