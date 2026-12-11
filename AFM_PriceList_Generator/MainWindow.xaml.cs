@@ -487,8 +487,8 @@ public partial class MainWindow : Window
         var hasCategoryBoundary = index > 0
             && index < PartsGrid.Items.Count
             && !string.Equals(
-                ((SpecificationLine)_linesView.GetItemAt(index - 1)).CategoryLabel,
-                ((SpecificationLine)_linesView.GetItemAt(index)).CategoryLabel,
+                ((SpecificationLine)PartsGrid.Items[index - 1]).CategoryLabel,
+                ((SpecificationLine)PartsGrid.Items[index]).CategoryLabel,
                 StringComparison.Ordinal);
 
         e.Row.BorderBrush = new System.Windows.Media.SolidColorBrush(
@@ -542,7 +542,7 @@ public partial class MainWindow : Window
         _fontScale = Math.Clamp(Math.Round(_fontScale + delta, 2), 0.7, 1.6);
         FontScaleText.Text = $"{_fontScale:P0}";
         PartsGrid.FontSize = 11 * _fontScale;
-        HeaderFieldsGrid.FontSize = 11 * _fontScale;
+        ApplyFontScaleToTree(HeaderFieldsGrid);
     }
 
     private void ApplyFontScaleToTree(DependencyObject root)
