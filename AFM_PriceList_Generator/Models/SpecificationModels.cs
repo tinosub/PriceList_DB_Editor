@@ -26,6 +26,7 @@ public sealed class SpecificationLine : INotifyPropertyChanged
     public string PartName { get; init; } = "";
     public string Category { get; init; } = "";
     public string CategoryLabel { get; init; } = "";
+    public bool IsCategoryFirst { get; set; }
     public string SelectionCode { get; init; } = "";
     public string Description { get; init; } = "";
     public int SortOrder { get; init; }
@@ -57,13 +58,19 @@ public sealed class SpecificationLine : INotifyPropertyChanged
 public sealed class SpecificationProject
 {
     public string Customer { get; set; } = "";
+    public bool IncludeCustomer { get; set; } = true;
     public string ProjectName { get; set; } = "";
+    public bool IncludeProjectName { get; set; } = true;
     public string ReferenceNo { get; set; } = "";
+    public bool IncludeReferenceNo { get; set; } = true;
     public string PreparedBy { get; set; } = "";
+    public bool IncludePreparedBy { get; set; } = true;
     public string Notes { get; set; } = "";
     public string SourceDatabase { get; set; } = "";
     public string GroupName { get; set; } = "";
+    public bool IncludeGroupName { get; set; } = true;
     public string EquipmentName { get; set; } = "";
+    public bool IncludeEquipmentName { get; set; } = true;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
     public List<SpecificationLine> Lines { get; set; } = new();
 }
