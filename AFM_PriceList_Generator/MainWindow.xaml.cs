@@ -18,6 +18,8 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<SpecificationLine> _lines = new();
     private readonly ICollectionView _linesView;
     private bool _showSelectedOnly;
+    private bool _categoryView;
+    private string? _activeCategoryLabel;
     private string _databasePath = "";
     private string _groupName = "";
     private string _equipmentName = "";
@@ -50,7 +52,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _linesView = System.Windows.Data.CollectionViewSource.GetDefaultView(_lines);
-        _linesView.Filter = item => !_showSelectedOnly || item is SpecificationLine line && line.HasQuantity;
+        _linesView.Filter = item =>
+        {
+            if (item is not SpecificationLine line) return false;
+            if (_showSelectedOnly && !line.HasQuantity) return false;
+            return !_categoryView || string.Equals(line.CategoryLabel, _activeCategoryLabel, StringComparison.Ordinal);
+        };
         PartsGrid.ItemsSource = _linesView;
         foreach (var line in _lines) line.PropertyChanged += (_, _) => UpdateCount();
         TryConnectDefaultDatabase();
@@ -112,7 +119,6 @@ public partial class MainWindow : Window
         _equipmentName = equipment.Name;
         var items = _source.GetParts(equipment.Id);
         _lines.Clear();
-        SetCategoryFirstFlags(items);
         foreach (var item in items)
         {
             item.PropertyChanged += (_, args) => Line_PropertyChanged(equipment.Id, args);
@@ -120,7 +126,7 @@ public partial class MainWindow : Window
         }
         _currentEquipmentId = equipment.Id;
         _equipmentLines[equipment.Id] = _lines.ToList();
-        RefreshCategoryFirstFlags();
+        RefreshCategoryTabs();
         _lastState = CaptureState();
         EquipmentSummary.Text = $"{_groupName} / {_equipmentName}";
         StatusText.Text = $"장비 목록 로드 완료: {items.Count}개 항목";
@@ -181,7 +187,6 @@ public partial class MainWindow : Window
         _equipmentName = project.EquipmentName;
         EquipmentSummary.Text = string.IsNullOrWhiteSpace(_equipmentName) ? "장비 미선택" : $"{_groupName} / {_equipmentName}";
         _lines.Clear();
-        SetCategoryFirstFlags(project.Lines);
         foreach (var line in project.Lines)
         {
             if (line.IsFixed || string.Equals(line.SelectionCode, "v", StringComparison.OrdinalIgnoreCase))
@@ -189,7 +194,7 @@ public partial class MainWindow : Window
             line.PropertyChanged += (_, _) => UpdateCount();
             _lines.Add(line);
         }
-        RefreshCategoryFirstFlags();
+        RefreshCategoryTabs();
         UpdateCount();
     }
 
@@ -572,15 +577,45 @@ public partial class MainWindow : Window
         return null;
     }
 
-    private static void SetCategoryFirstFlags(IList<SpecificationLine> lines)
+    private void RefreshCategoryTabs()
     {
-        string? previousCategory = null;
-        foreach (var line in lines)
+        var previous = _activeCategoryLabel;
+        var categories = _lines.Select(line => line.CategoryLabel ?? "")
+            .Distinct(StringComparer.Ordinal).ToList();
+        CategoryTabs.Items.Clear();
+        foreach (var category in categories)
+            CategoryTabs.Items.Add(string.IsNullOrWhiteSpace(category) ? "미분류" : category);
+
+        if (categories.Count == 0)
         {
-            line.IsCategoryFirst = !string.Equals(
-                previousCategory, line.CategoryLabel, StringComparison.Ordinal);
-            previousCategory = line.CategoryLabel;
+            _activeCategoryLabel = null;
+            CategoryTabs.SelectedIndex = -1;
         }
+        else
+        {
+            var index = categories.FindIndex(category => string.Equals(category, previous, StringComparison.Ordinal));
+            CategoryTabs.SelectedIndex = index >= 0 ? index : 0;
+            _activeCategoryLabel = categories[CategoryTabs.SelectedIndex];
+        }
+        _linesView.Refresh();
+    }
+
+    private void ViewMode_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!IsInitialized) return;
+        _categoryView = CategoryViewRadio.IsChecked == true;
+        CategoryTabs.Visibility = _categoryView ? Visibility.Visible : Visibility.Collapsed;
+        _linesView.Refresh();
+    }
+
+    private void CategoryTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.Source != CategoryTabs || CategoryTabs.SelectedIndex < 0) return;
+        var categories = _lines.Select(line => line.CategoryLabel ?? "")
+            .Distinct(StringComparer.Ordinal).ToList();
+        if (CategoryTabs.SelectedIndex >= categories.Count) return;
+        _activeCategoryLabel = categories[CategoryTabs.SelectedIndex];
+        _linesView.Refresh();
     }
 
     private void ToggleSelectedOnly_Click(object sender, RoutedEventArgs e)
@@ -588,23 +623,6 @@ public partial class MainWindow : Window
         _showSelectedOnly = !_showSelectedOnly;
         SelectedOnlyButton.Content = _showSelectedOnly ? "전체보기" : "선택한 항목만 보기";
         _linesView.Refresh();
-        RefreshCategoryFirstFlags();
-    }
-
-    private void RefreshCategoryFirstFlags()
-    {
-        foreach (var line in _lines)
-            line.IsCategoryFirst = false;
-
-        string? previousCategory = null;
-        foreach (var line in _linesView.Cast<SpecificationLine>())
-        {
-            line.IsCategoryFirst = !string.Equals(
-                previousCategory, line.CategoryLabel, StringComparison.Ordinal);
-            previousCategory = line.CategoryLabel;
-        }
-
-        PartsGrid.Items.Refresh();
     }
 
     private void ClearQuantity_Click(object sender, RoutedEventArgs e)
@@ -630,7 +648,6 @@ public partial class MainWindow : Window
                 return;
 
             if (_showSelectedOnly) _linesView.Refresh();
-            RefreshCategoryFirstFlags();
             UpdateCount();
         }), System.Windows.Threading.DispatcherPriority.ContextIdle);
     }
