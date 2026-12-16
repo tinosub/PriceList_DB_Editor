@@ -122,15 +122,19 @@ public static class DocumentExportService
                             foreach (var value in leadingValues)
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
 
-                            table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(text =>
+                            table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(description =>
                             {
-                                foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
+                                description.Item().Text(text =>
                                 {
-                                    var span = text.Span(segment.Text);
-                                    if (segment.Bold) span.Bold();
-                                    if (segment.Script == DescriptionScript.Superscript) span.Superscript();
-                                    else if (segment.Script == DescriptionScript.Subscript) span.Subscript();
-                                }
+                                    foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
+                                    {
+                                        var span = text.Span(segment.Text);
+                                        if (segment.Bold) span.Bold();
+                                        if (segment.Script == DescriptionScript.Superscript) span.Superscript();
+                                        else if (segment.Script == DescriptionScript.Subscript) span.Subscript();
+                                    }
+                                });
+                                description.Item().Text(" ");
                             });
 
                             table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
