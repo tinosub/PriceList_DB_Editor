@@ -30,8 +30,8 @@ public static class DocumentExportService
         sheet.Cell("D5").Value = "Model"; sheet.Cell("E5").Value = equipmentName;
         sheet.Cell("A9").Value = "No.";
         sheet.Cell("B9").Value = "Part No.";
+        sheet.Range("C9:D9").Merge();
         sheet.Cell("C9").Value = "Part Name";
-        sheet.Cell("D9").Value = "Description";
         sheet.Cell("E9").Value = "Qty";
         var header = sheet.Range("A9:E9");
         header.Style.Font.Bold = true;
@@ -52,17 +52,18 @@ public static class DocumentExportService
             {
                 sheet.Cell(row, 1).Value = index++;
                 sheet.Cell(row, 2).Value = item.PartNo;
-                sheet.Cell(row, 3).Value = item.PartName;
-                var descriptionCell = sheet.Cell(row, 4);
-            foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
-            {
-                var richText = descriptionCell.GetRichText().AddText(segment.Text);
-                if (segment.Bold) richText.SetBold();
-                if (segment.Script == DescriptionScript.Superscript)
-                    richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Superscript);
-                else if (segment.Script == DescriptionScript.Subscript)
-                    richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Subscript);
-            }
+                sheet.Range(row, 3, row, 4).Merge();
+                var detailsCell = sheet.Cell(row, 3);
+                var detailsRichText = detailsCell.GetRichText().AddText(item.PartName + "\n\n");
+                foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
+                {
+                    var richText = detailsCell.GetRichText().AddText(segment.Text);
+                    if (segment.Bold) richText.SetBold();
+                    if (segment.Script == DescriptionScript.Superscript)
+                        richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Superscript);
+                    else if (segment.Script == DescriptionScript.Subscript)
+                        richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Subscript);
+                }
                 sheet.Cell(row, 5).Value = item.IsFixed ? "(Default)" : item.Quantity.HasValue ? item.Quantity.Value : "";
                 sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
                 sheet.Row(row).Style.Alignment.WrapText = true;
@@ -74,6 +75,7 @@ public static class DocumentExportService
         sheet.Columns(1, 5).AdjustToContents();
         sheet.Column(5).Width = 12;
         sheet.Column(3).Width = Math.Max(sheet.Column(3).Width, 28);
+        sheet.Column(4).Width = Math.Max(sheet.Column(4).Width, 24);
         sheet.SheetView.FreezeRows(9);
         sheet.RangeUsed()!.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
         sheet.RangeUsed()!.Style.Border.InsideBorder = XLBorderStyleValues.Hair;
@@ -120,43 +122,44 @@ public static class DocumentExportService
                         {
                             columns.ConstantColumn(28);
                             columns.RelativeColumn(1.0f);
-                            columns.RelativeColumn(1.8f);
-                            columns.RelativeColumn(3.4f);
+                            columns.RelativeColumn(5.2f);
                             columns.ConstantColumn(42);
                         });
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "No.", "Part No.", "Part Name", "Description", "Qty" })
+                            foreach (var title in new[] { "No.", "Part No.", "Part Name", "Qty" })
                                 header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(title).Bold();
                         });
                         var index = 1;
                         foreach (var categoryGroup in lines.GroupBy(item =>
                                      string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel))
                         {
-                            table.Cell().ColumnSpan(5).Background(Colors.Grey.Lighten4)
+                            table.Cell().ColumnSpan(4).Background(Colors.Grey.Lighten4)
                                 .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
                                 .Padding(5).Text(categoryGroup.Key).Bold();
 
                             foreach (var item in categoryGroup)
                             {
-                                var leadingValues = new[] { (index++).ToString(), item.PartNo, item.PartName };
-                                foreach (var value in leadingValues)
-                                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                    .Text((index++).ToString());
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                    .Text(item.PartNo);
 
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(description =>
-                            {
-                                description.Item().Text(text =>
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(details =>
                                 {
-                                    foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
+                                    details.Item().Text(item.PartName);
+                                    details.Item().Text(" ");
+                                    details.Item().Text(text =>
                                     {
-                                        var span = text.Span(segment.Text);
-                                        if (segment.Bold) span.Bold();
-                                        if (segment.Script == DescriptionScript.Superscript) span.Superscript();
-                                        else if (segment.Script == DescriptionScript.Subscript) span.Subscript();
-                                    }
+                                        foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
+                                        {
+                                            var span = text.Span(segment.Text);
+                                            if (segment.Bold) span.Bold();
+                                            if (segment.Script == DescriptionScript.Superscript) span.Superscript();
+                                            else if (segment.Script == DescriptionScript.Subscript) span.Subscript();
+                                        }
+                                    });
                                 });
-                                description.Item().Text(" ");
-                            });
 
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
