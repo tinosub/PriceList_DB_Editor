@@ -673,10 +673,15 @@ public partial class MainWindow : Window
                 continue;
             }
 
+            if (child is FrameworkContentElement frameworkContentElement)
+            {
+                child = frameworkContentElement.Parent;
+                continue;
+            }
+
             if (child is System.Windows.ContentElement contentElement)
             {
-                child = System.Windows.ContentOperations.GetParent(contentElement)
-                    ?? (contentElement as FrameworkContentElement)?.Parent;
+                child = System.Windows.ContentOperations.GetParent(contentElement);
                 continue;
             }
 
