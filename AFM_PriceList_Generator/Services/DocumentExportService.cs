@@ -93,7 +93,9 @@ public static class DocumentExportService
         sheet.Column(4).Width = Math.Max(sheet.Column(4).Width, 24);
         sheet.SheetView.FreezeRows(9);
         sheet.RangeUsed()!.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-        sheet.RangeUsed()!.Style.Border.InsideBorder = XLBorderStyleValues.Hair;
+        sheet.RangeUsed()!.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        sheet.RangeUsed()!.Style.Border.OutsideBorderColor = XLColor.Black;
+        sheet.RangeUsed()!.Style.Border.InsideBorderColor = XLColor.Black;
         workbook.SaveAs(path);
     }
 
