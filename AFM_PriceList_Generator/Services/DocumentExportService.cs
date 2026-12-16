@@ -113,6 +113,14 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
         usedRange.Style.Border.RightBorder = XLBorderStyleValues.None;
         usedRange.Style.Border.InsideBorder = XLBorderStyleValues.None;
         usedRange.Style.Border.TopBorder = XLBorderStyleValues.None;
+        // Keep vertical separators only from the Part Name area through Total ($).
+        sheet.Range(9, 3, usedRange.LastRow().RowNumber(), 7).Style.Border.InsideBorder = XLBorderStyleValues.None;
+        for (var column = 3; column <= 7; column++)
+        {
+            var verticalRange = sheet.Range(9, column, usedRange.LastRow().RowNumber(), column);
+            verticalRange.Style.Border.LeftBorder = XLBorderStyleValues.Thin;
+            verticalRange.Style.Border.LeftBorderColor = XLColor.FromHtml("#D9D9D9");
+        }
         for (var borderRow = usedRange.FirstRow().RowNumber(); borderRow <= usedRange.LastRow().RowNumber(); borderRow++)
         {
             var horizontalBorder = sheet.Range(borderRow, 1, borderRow, 7);
