@@ -55,6 +55,7 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
             sheet.Range(row, 1, row, 7).Merge();
             sheet.Cell(row, 1).Value = categoryGroup.Key;
             sheet.Range(row, 1, row, 7).Style.Font.Bold = true;
+            sheet.Range(row, 1, row, 7).Style.Font.FontSize = 11;
             sheet.Range(row, 1, row, 7).Style.Fill.BackgroundColor = XLColor.FromHtml("#CCFFCC");
             sheet.Range(row, 1, row, 7).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
             sheet.Range(row, 1, row, 7).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
@@ -213,7 +214,7 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                         {
                             table.Cell().ColumnSpan(6).Background("#CCFFCC")
                                 .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
-                                .Padding(5).AlignCenter().Text(categoryGroup.Key).Bold();
+                                .Padding(5).AlignCenter().Text(categoryGroup.Key).FontSize(9).Bold();
 
                             foreach (var item in categoryGroup)
                             {
