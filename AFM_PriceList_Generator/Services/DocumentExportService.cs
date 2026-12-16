@@ -101,10 +101,17 @@ public static class DocumentExportService
         sheet.Column(3).Width = Math.Max(sheet.Column(3).Width, 28);
         sheet.Column(4).Width = Math.Max(sheet.Column(4).Width, 24);
         sheet.SheetView.FreezeRows(9);
-        sheet.RangeUsed()!.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-        sheet.RangeUsed()!.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-        sheet.RangeUsed()!.Style.Border.OutsideBorderColor = XLColor.Black;
-        sheet.RangeUsed()!.Style.Border.InsideBorderColor = XLColor.Black;
+        var usedRange = sheet.RangeUsed()!;
+        usedRange.Style.Border.LeftBorder = XLBorderStyleValues.None;
+        usedRange.Style.Border.RightBorder = XLBorderStyleValues.None;
+        usedRange.Style.Border.InsideBorder = XLBorderStyleValues.None;
+        usedRange.Style.Border.TopBorder = XLBorderStyleValues.None;
+        for (var borderRow = usedRange.FirstRow().RowNumber(); borderRow <= usedRange.LastRow().RowNumber(); borderRow++)
+        {
+            var horizontalBorder = sheet.Range(borderRow, 1, borderRow, 5);
+            horizontalBorder.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+            horizontalBorder.Style.Border.BottomBorderColor = XLColor.FromHtml("#D9D9D9");
+        }
         workbook.SaveAs(path);
     }
 
@@ -170,7 +177,7 @@ public static class DocumentExportService
                         table.Header(header =>
                         {
                             foreach (var title in new[] { "No.", "Part No.", "Part Name", "Qty" })
-                                header.Cell().Background(Colors.White).Border(0.5f).BorderColor(Colors.Black)
+                                header.Cell().Background(Colors.White).BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
                                     .Padding(5).AlignCenter().Text(title).Bold();
                         });
                         var index = 1;
@@ -178,17 +185,17 @@ public static class DocumentExportService
                                      string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel))
                         {
                             table.Cell().ColumnSpan(4).Background("#CCFFCC")
-                                .Border(0.5f).BorderColor(Colors.Black)
+                                .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
                                 .Padding(5).AlignCenter().Text(categoryGroup.Key).Bold();
 
                             foreach (var item in categoryGroup)
                             {
-                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text((index++).ToString());
-                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text(item.PartNo).FontSize(11).Bold();
 
-                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5).Column(details =>
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(details =>
                                 {
                                     details.Item().Text(item.PartName).FontSize(11).Bold();
                                     details.Item().Text(" ");
@@ -204,7 +211,7 @@ public static class DocumentExportService
                                     });
                                 });
 
-                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
                             }
                         }
