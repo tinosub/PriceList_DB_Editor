@@ -63,13 +63,21 @@ public static class DocumentExportService
             foreach (var item in categoryGroup)
             {
                 sheet.Cell(row, 1).Value = index++;
-                sheet.Cell(row, 2).Value = item.PartNo;
+                var partNoCell = sheet.Cell(row, 2);
+                partNoCell.Value = item.PartNo;
+                partNoCell.Style.Font.Bold = true;
+                partNoCell.Style.Font.FontSize = 13;
                 sheet.Range(row, 3, row, 4).Merge();
                 var detailsCell = sheet.Cell(row, 3);
-                var detailsRichText = detailsCell.GetRichText().AddText(item.PartName + "\n\n");
+                var detailsRichText = detailsCell.GetRichText().AddText(item.PartName);
+                detailsRichText.SetBold();
+                detailsRichText.SetFontSize(13);
+                var spacer = detailsCell.GetRichText().AddText("\n\n");
+                spacer.SetFontSize(11);
                 foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
                 {
                     var richText = detailsCell.GetRichText().AddText(segment.Text);
+                    richText.SetFontSize(11);
                     if (segment.Bold) richText.SetBold();
                     if (segment.Script == DescriptionScript.Superscript)
                         richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Superscript);
@@ -178,11 +186,11 @@ public static class DocumentExportService
                                 table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
                                     .Text((index++).ToString());
                                 table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
-                                    .Text(item.PartNo);
+                                    .Text(item.PartNo).FontSize(11).Bold();
 
                                 table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5).Column(details =>
                                 {
-                                    details.Item().Text(item.PartName);
+                                    details.Item().Text(item.PartName).FontSize(11).Bold();
                                     details.Item().Text(" ");
                                     details.Item().Text(text =>
                                     {
