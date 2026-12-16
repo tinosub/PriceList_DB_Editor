@@ -46,6 +46,7 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
         header.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
         header.Style.Border.OutsideBorderColor = XLColor.Black;
         header.Style.Border.InsideBorderColor = XLColor.Black;
+        sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
         var row = 10;
         var index = 1;
         foreach (var categoryGroup in lines.GroupBy(item =>
@@ -113,9 +114,8 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
         usedRange.Style.Border.RightBorder = XLBorderStyleValues.None;
         usedRange.Style.Border.InsideBorder = XLBorderStyleValues.None;
         usedRange.Style.Border.TopBorder = XLBorderStyleValues.None;
-        // Keep vertical separators only from the Part Name area through Total ($).
-        sheet.Range(9, 3, usedRange.LastRow().RowNumber(), 7).Style.Border.InsideBorder = XLBorderStyleValues.None;
-        for (var column = 3; column <= 7; column++)
+        // Keep vertical separators from the right edge of Part Name through the left edge of Total ($).
+        for (var column = 5; column <= 7; column++)
         {
             var verticalRange = sheet.Range(9, column, usedRange.LastRow().RowNumber(), column);
             verticalRange.Style.Border.LeftBorder = XLBorderStyleValues.Thin;
@@ -193,9 +193,16 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                         });
                         table.Header(header =>
                         {
+                            var columnIndex = 0;
                             foreach (var title in new[] { "No.", "Part No.", "Part Name", "Q'ty", "Unit Price ($)", "Total ($)" })
-                                header.Cell().Background(Colors.White).BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
-                                    .Padding(5).AlignCenter().Text(title).Bold();
+                            {
+                                var cell = header.Cell().Background(columnIndex >= 4 ? "#FFFF99" : Colors.White)
+                                    .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2);
+                                if (columnIndex >= 3)
+                                    cell.BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2);
+                                cell.Padding(5).AlignCenter().Text(title).Bold();
+                                columnIndex++;
+                            }
                         });
                         var index = 1;
                         foreach (var categoryGroup in lines.GroupBy(item =>
@@ -228,10 +235,13 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                                     });
                                 });
 
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                table.Cell().BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
+                                    .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
-                                table.Cell().Background("#FFFF99").BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
-                                table.Cell().Background("#FFFF99").BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
+                                table.Cell().Background("#FFFF99").BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
+                                    .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
+                                table.Cell().Background("#FFFF99").BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
+                                    .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
                             }
                         }
                     });
