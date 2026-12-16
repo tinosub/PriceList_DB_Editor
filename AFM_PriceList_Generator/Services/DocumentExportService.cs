@@ -42,7 +42,16 @@ public static class DocumentExportService
             sheet.Cell(row, 2).Value = string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel;
             sheet.Cell(row, 3).Value = item.PartNo;
             sheet.Cell(row, 4).Value = item.PartName;
-            sheet.Cell(row, 5).Value = item.Description;
+            var descriptionCell = sheet.Cell(row, 5);
+            foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
+            {
+                var richText = descriptionCell.GetRichText().AddText(segment.Text);
+                if (segment.Bold) richText.SetBold();
+                if (segment.Script == DescriptionScript.Superscript)
+                    richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Superscript);
+                else if (segment.Script == DescriptionScript.Subscript)
+                    richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Subscript);
+            }
             sheet.Cell(row, 6).Value = item.IsFixed ? "(Default)" : item.Quantity.HasValue ? item.Quantity.Value : "";
             sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
             sheet.Row(row).Style.Alignment.WrapText = true;
@@ -109,9 +118,20 @@ public static class DocumentExportService
                         foreach (var item in lines)
                         {
                             var values = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
-                                item.PartNo, item.PartName, item.Description, item.Quantity?.ToString("0.##") ?? "" };
-                            foreach (var value in values)
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
+                                item.PartNo, item.PartName, item.Quantity?.ToString("0.##") ?? "" };
+                            for (var valueIndex = 0; valueIndex < values.Length; valueIndex++)
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(values[valueIndex]);
+
+                            table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(text =>
+                            {
+                                foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
+                                {
+                                    var span = text.Span(segment.Text);
+                                    if (segment.Bold) span.Bold();
+                                    if (segment.Script == DescriptionScript.Superscript) span.Superscript();
+                                    else if (segment.Script == DescriptionScript.Subscript) span.Subscript();
+                                }
+                            });
                         }
                     });
                     if (!string.IsNullOrWhiteSpace(project.Notes))
