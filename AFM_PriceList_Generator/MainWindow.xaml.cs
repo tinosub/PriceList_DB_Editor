@@ -666,8 +666,23 @@ public partial class MainWindow : Window
         while (child is not null)
         {
             if (child is T target) return target;
-            child = System.Windows.Media.VisualTreeHelper.GetParent(child);
+
+            if (child is System.Windows.Media.Visual || child is System.Windows.Media.Media3D.Visual3D)
+            {
+                child = System.Windows.Media.VisualTreeHelper.GetParent(child);
+                continue;
+            }
+
+            if (child is System.Windows.ContentElement contentElement)
+            {
+                child = System.Windows.ContentOperations.GetParent(contentElement)
+                    ?? (contentElement as FrameworkContentElement)?.Parent;
+                continue;
+            }
+
+            return null;
         }
+
         return null;
     }
 
