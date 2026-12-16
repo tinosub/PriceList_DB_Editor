@@ -18,6 +18,7 @@ public static class DocumentExportService
         var lines = project.Lines.Where(x => x.Included).OrderBy(x => x.SortOrder).ToList();
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("ParkSystems Price List");
+        sheet.PageSetup.PageOrientation = XLPageOrientation.Portrait;
         sheet.Cell("A1").Value = "PARKSYSTEMS PRICE LIST CONFIGURATION";
         sheet.Range("A1:E1").Merge().Style.Font.Bold = true;
         sheet.Range("A1:E1").Style.Font.FontSize = 16;
