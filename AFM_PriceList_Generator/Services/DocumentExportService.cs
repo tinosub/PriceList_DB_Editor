@@ -25,7 +25,8 @@ public static class DocumentExportService
         if (project.IncludeProjectName) { sheet.Cell("D3").Value = "Project"; sheet.Cell("E3").Value = project.ProjectName; }
         if (project.IncludeReferenceNo) { sheet.Cell("A4").Value = "Reference No."; sheet.Cell("B4").Value = project.ReferenceNo; }
         if (project.IncludePreparedBy) { sheet.Cell("D4").Value = "Prepared By"; sheet.Cell("E4").Value = project.PreparedBy; }
-        if (project.IncludeGroupName) { sheet.Cell("A5").Value = "Product Group"; sheet.Cell("B5").Value = groupName; }
+        sheet.Cell("A5").Value = "Product"; sheet.Cell("B5").Value = groupName;
+        sheet.Cell("D5").Value = "Model"; sheet.Cell("E5").Value = equipmentName;
         sheet.Cell("A9").Value = "No.";
         sheet.Cell("B9").Value = "Category";
         sheet.Cell("C9").Value = "Part No.";
@@ -89,7 +90,8 @@ public static class DocumentExportService
                     if (project.IncludeCustomer) metadata.Add($"Customer: {project.Customer}");
                     if (project.IncludeProjectName) metadata.Add($"Project: {project.ProjectName}");
                     if (project.IncludeReferenceNo) metadata.Add($"Reference: {project.ReferenceNo}");
-                    if (project.IncludeGroupName) metadata.Add($"Group: {groupName}");
+                    metadata.Add($"Product: {groupName}");
+                    metadata.Add($"Model: {equipmentName}");
                     if (project.IncludePreparedBy) metadata.Add($"Prepared by: {project.PreparedBy}");
                     foreach (var metadataLine in metadata.Chunk(3))
                     {
