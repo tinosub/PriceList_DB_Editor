@@ -117,10 +117,10 @@ public static class DocumentExportService
                         var index = 1;
                         foreach (var item in lines)
                         {
-                            var values = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
-                                item.PartNo, item.PartName, item.Quantity?.ToString("0.##") ?? "" };
-                            for (var valueIndex = 0; valueIndex < values.Length; valueIndex++)
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(values[valueIndex]);
+                            var leadingValues = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
+                                item.PartNo, item.PartName };
+                            foreach (var value in leadingValues)
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
 
                             table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(text =>
                             {
@@ -132,6 +132,9 @@ public static class DocumentExportService
                                     else if (segment.Script == DescriptionScript.Subscript) span.Subscript();
                                 }
                             });
+
+                            table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
                         }
                     });
                     if (!string.IsNullOrWhiteSpace(project.Notes))
