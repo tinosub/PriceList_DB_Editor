@@ -218,12 +218,12 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
 
                             foreach (var item in categoryGroup)
                             {
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                table.Cell().ShowEntire().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text((index++).ToString());
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                table.Cell().ShowEntire().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text(item.PartNo).FontSize(9).Bold();
 
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(details =>
+                                table.Cell().ShowEntire().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(details =>
                                 {
                                     details.Item().Text(item.PartName).FontSize(9).Bold();
                                     details.Item().Text(" ");
@@ -239,12 +239,12 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                                     });
                                 });
 
-                                table.Cell().BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
+                                table.Cell().ShowEntire().BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
                                     .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
-                                table.Cell().Background("#FFFF99").BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
+                                table.Cell().ShowEntire().Background("#FFFF99").BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
                                     .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
-                                table.Cell().Background("#FFFF99").BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
+                                table.Cell().ShowEntire().Background("#FFFF99").BorderLeft(0.5f).BorderColor(Colors.Grey.Lighten2)
                                     .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
                             }
                         }
