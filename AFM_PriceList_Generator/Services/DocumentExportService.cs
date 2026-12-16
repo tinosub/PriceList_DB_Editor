@@ -21,8 +21,8 @@ public static class DocumentExportService
         var sheet = workbook.Worksheets.Add("ParkSystems Price List");
         sheet.PageSetup.PageOrientation = XLPageOrientation.Portrait;
         sheet.Cell("A1").Value = "PARKSYSTEMS PRICE LIST CONFIGURATION";
-        sheet.Range("A1:E1").Merge().Style.Font.Bold = true;
-        sheet.Range("A1:E1").Style.Font.FontSize = 16;
+        sheet.Range("A1:G1").Merge().Style.Font.Bold = true;
+        sheet.Range("A1:G1").Style.Font.FontSize = 16;
         if (project.IncludeCustomer) { sheet.Cell("A3").Value = "Customer"; sheet.Cell("B3").Value = project.Customer; }
         if (project.IncludeProjectName) { sheet.Cell("D3").Value = "Project"; sheet.Cell("E3").Value = project.ProjectName; }
         if (project.IncludeReferenceNo) { sheet.Cell("A4").Value = "Reference No."; sheet.Cell("B4").Value = project.ReferenceNo; }
@@ -33,8 +33,11 @@ public static class DocumentExportService
         sheet.Cell("B9").Value = "Part No.";
         sheet.Range("C9:D9").Merge();
         sheet.Cell("C9").Value = "Part Name";
-        sheet.Cell("E9").Value = "Qty";
-        var header = sheet.Range("A9:E9");
+        sheet.Cell("E9").Value = "Q'ty";
+        sheet.Cell("F9").Value = "Unit Price ($)";
+        sheet.Cell("G9").Value = "Total ($)";
+        var header = sheet.Range("A9:G9");
+sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
         header.Style.Font.Bold = true;
         header.Style.Fill.BackgroundColor = XLColor.White;
         header.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -48,16 +51,16 @@ public static class DocumentExportService
         foreach (var categoryGroup in lines.GroupBy(item =>
                      string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel))
         {
-            sheet.Range(row, 1, row, 5).Merge();
+            sheet.Range(row, 1, row, 7).Merge();
             sheet.Cell(row, 1).Value = categoryGroup.Key;
-            sheet.Range(row, 1, row, 5).Style.Font.Bold = true;
-            sheet.Range(row, 1, row, 5).Style.Fill.BackgroundColor = XLColor.FromHtml("#CCFFCC");
-            sheet.Range(row, 1, row, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            sheet.Range(row, 1, row, 5).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-            sheet.Range(row, 1, row, 5).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            sheet.Range(row, 1, row, 5).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-            sheet.Range(row, 1, row, 5).Style.Border.OutsideBorderColor = XLColor.Black;
-            sheet.Range(row, 1, row, 5).Style.Border.InsideBorderColor = XLColor.Black;
+            sheet.Range(row, 1, row, 7).Style.Font.Bold = true;
+            sheet.Range(row, 1, row, 7).Style.Fill.BackgroundColor = XLColor.FromHtml("#CCFFCC");
+            sheet.Range(row, 1, row, 7).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            sheet.Range(row, 1, row, 7).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            sheet.Range(row, 1, row, 7).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            sheet.Range(row, 1, row, 7).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            sheet.Range(row, 1, row, 7).Style.Border.OutsideBorderColor = XLColor.Black;
+            sheet.Range(row, 1, row, 7).Style.Border.InsideBorderColor = XLColor.Black;
             row++;
 
             foreach (var item in categoryGroup)
@@ -85,19 +88,23 @@ public static class DocumentExportService
                         richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Subscript);
                 }
                 sheet.Cell(row, 5).Value = item.IsFixed ? "(Default)" : item.Quantity.HasValue ? item.Quantity.Value : "";
+                sheet.Cell(row, 6).Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
+                sheet.Cell(row, 7).Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                 sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
                 sheet.Row(row).Style.Alignment.WrapText = true;
-                sheet.Range(row, 1, row, 5).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                sheet.Range(row, 1, row, 5).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-                sheet.Range(row, 1, row, 5).Style.Border.OutsideBorderColor = XLColor.Black;
-                sheet.Range(row, 1, row, 5).Style.Border.InsideBorderColor = XLColor.Black;
+                sheet.Range(row, 1, row, 7).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                sheet.Range(row, 1, row, 7).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                sheet.Range(row, 1, row, 7).Style.Border.OutsideBorderColor = XLColor.Black;
+                sheet.Range(row, 1, row, 7).Style.Border.InsideBorderColor = XLColor.Black;
                 row++;
             }
         }
         sheet.Cell(row + 1, 1).Value = "Notes";
         sheet.Cell(row + 1, 2).Value = project.Notes;
-        sheet.Columns(1, 5).AdjustToContents();
+        sheet.Columns(1, 7).AdjustToContents();
         sheet.Column(5).Width = 12;
+        sheet.Column(6).Width = 16;
+        sheet.Column(7).Width = 16;
         sheet.Column(3).Width = Math.Max(sheet.Column(3).Width, 28);
         sheet.Column(4).Width = Math.Max(sheet.Column(4).Width, 24);
         sheet.SheetView.FreezeRows(9);
@@ -108,7 +115,7 @@ public static class DocumentExportService
         usedRange.Style.Border.TopBorder = XLBorderStyleValues.None;
         for (var borderRow = usedRange.FirstRow().RowNumber(); borderRow <= usedRange.LastRow().RowNumber(); borderRow++)
         {
-            var horizontalBorder = sheet.Range(borderRow, 1, borderRow, 5);
+            var horizontalBorder = sheet.Range(borderRow, 1, borderRow, 7);
             horizontalBorder.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
             horizontalBorder.Style.Border.BottomBorderColor = XLColor.FromHtml("#D9D9D9");
         }
@@ -173,10 +180,12 @@ public static class DocumentExportService
                             columns.RelativeColumn(1.0f);
                             columns.RelativeColumn(5.2f);
                             columns.ConstantColumn(42);
+                            columns.RelativeColumn(1.2f);
+                            columns.RelativeColumn(1.2f);
                         });
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "No.", "Part No.", "Part Name", "Qty" })
+                            foreach (var title in new[] { "No.", "Part No.", "Part Name", "Q'ty", "Unit Price ($)", "Total ($)" })
                                 header.Cell().Background(Colors.White).BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
                                     .Padding(5).AlignCenter().Text(title).Bold();
                         });
@@ -184,7 +193,7 @@ public static class DocumentExportService
                         foreach (var categoryGroup in lines.GroupBy(item =>
                                      string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel))
                         {
-                            table.Cell().ColumnSpan(4).Background("#CCFFCC")
+                            table.Cell().ColumnSpan(6).Background("#CCFFCC")
                                 .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
                                 .Padding(5).AlignCenter().Text(categoryGroup.Key).Bold();
 
@@ -213,6 +222,8 @@ public static class DocumentExportService
 
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
+                                table.Cell().Background("#FFFF99").BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
+                                table.Cell().Background("#FFFF99").BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text("");
                             }
                         }
                     });
