@@ -70,18 +70,18 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                 var partNoCell = sheet.Cell(row, 2);
                 partNoCell.Value = item.PartNo;
                 partNoCell.Style.Font.Bold = true;
-                partNoCell.Style.Font.FontSize = 13;
+                partNoCell.Style.Font.FontSize = 11;
                 sheet.Range(row, 3, row, 4).Merge();
                 var detailsCell = sheet.Cell(row, 3);
                 var detailsRichText = detailsCell.GetRichText().AddText(item.PartName);
                 detailsRichText.SetBold();
-                detailsRichText.SetFontSize(13);
+                detailsRichText.SetFontSize(11);
                 var spacer = detailsCell.GetRichText().AddText("\n\n");
-                spacer.SetFontSize(11);
+                spacer.SetFontSize(9);
                 foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
                 {
                     var richText = detailsCell.GetRichText().AddText(segment.Text);
-                    richText.SetFontSize(11);
+                    richText.SetFontSize(9);
                     if (segment.Bold) richText.SetBold();
                     if (segment.Script == DescriptionScript.Superscript)
                         richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Superscript);
@@ -150,7 +150,7 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
             {
                 page.Size(PageSizes.A4);
                 page.Margin(28);
-                page.DefaultTextStyle(x => x.FontSize(9));
+                page.DefaultTextStyle(x => x.FontSize(7));
                 page.Header().Column(header =>
                 {
                     header.Item().Row(row =>
@@ -217,11 +217,11 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
                                     .Text((index++).ToString());
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
-                                    .Text(item.PartNo).FontSize(11).Bold();
+                                    .Text(item.PartNo).FontSize(9).Bold();
 
                                 table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(details =>
                                 {
-                                    details.Item().Text(item.PartName).FontSize(11).Bold();
+                                    details.Item().Text(item.PartName).FontSize(9).Bold();
                                     details.Item().Text(" ");
                                     details.Item().Text(text =>
                                     {
