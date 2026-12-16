@@ -103,8 +103,10 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
         sheet.Cell(row + 1, 1).Value = "Notes";
         sheet.Cell(row + 1, 2).Value = project.Notes;
         sheet.Columns(1, 7).AdjustToContents();
-        sheet.Column(2).Width *= 1.2;
-        sheet.Column(5).Width = 9.6;
+        var noWidthReduction = sheet.Column(1).Width * 0.2;
+        sheet.Column(1).Width *= 0.8;
+        sheet.Column(2).Width = sheet.Column(2).Width * 1.2 + noWidthReduction;
+        sheet.Column(5).Width = 7.68;
         sheet.Column(6).Width = 16;
         sheet.Column(7).Width = 16;
         sheet.Column(3).Width = Math.Max(sheet.Column(3).Width, 28);
@@ -185,10 +187,10 @@ sheet.Range("F9:G9").Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF99");
                     {
                         table.ColumnsDefinition(columns =>
                         {
-                            columns.ConstantColumn(28);
-                            columns.RelativeColumn(1.2f);
+                            columns.ConstantColumn(22.4f);
+                            columns.RelativeColumn(1.4f);
                             columns.RelativeColumn(5.2f);
-                            columns.ConstantColumn(33.6f);
+                            columns.ConstantColumn(26.88f);
                             columns.RelativeColumn(1.2f);
                             columns.RelativeColumn(1.2f);
                         });
