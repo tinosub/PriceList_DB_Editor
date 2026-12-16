@@ -22,7 +22,7 @@ public static class DescriptionMarkupParser
         new(@"</?(b|sup|sub)>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex AutoBoldRegex =
-        new(@"▪ REQUIRES|▪ NOTE:|\\* NOTE:", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        new(@"▪ REQUIRES|▪ NOTE:|\* NOTE:", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex TrademarkRegex =
         new(@"(?<=SmartScan|SmartAnalysis)TM", RegexOptions.Compiled);
