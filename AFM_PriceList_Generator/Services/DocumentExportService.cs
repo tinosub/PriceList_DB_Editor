@@ -103,7 +103,7 @@ public static class DocumentExportService
     private static byte[] LoadPdfLogo()
     {
         using var stream = typeof(DocumentExportService).Assembly
-            .GetManifestResourceStream("AFMSpecificationTool.Assets.parksystems-logo.svg")
+            .GetManifestResourceStream("AFMSpecificationTool.Assets.parksystems-logo.png")
             ?? throw new InvalidOperationException("The embedded ParkSystems logo resource was not found.");
         using var memory = new MemoryStream();
         stream.CopyTo(memory);
