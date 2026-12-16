@@ -19,8 +19,8 @@ public static class DocumentExportService
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("ParkSystems Price List");
         sheet.Cell("A1").Value = "PARKSYSTEMS PRICE LIST CONFIGURATION";
-        sheet.Range("A1:F1").Merge().Style.Font.Bold = true;
-        sheet.Range("A1:F1").Style.Font.FontSize = 16;
+        sheet.Range("A1:E1").Merge().Style.Font.Bold = true;
+        sheet.Range("A1:E1").Style.Font.FontSize = 16;
         if (project.IncludeCustomer) { sheet.Cell("A3").Value = "Customer"; sheet.Cell("B3").Value = project.Customer; }
         if (project.IncludeProjectName) { sheet.Cell("D3").Value = "Project"; sheet.Cell("E3").Value = project.ProjectName; }
         if (project.IncludeReferenceNo) { sheet.Cell("A4").Value = "Reference No."; sheet.Cell("B4").Value = project.ReferenceNo; }
@@ -28,22 +28,31 @@ public static class DocumentExportService
         sheet.Cell("A5").Value = "Product"; sheet.Cell("B5").Value = groupName;
         sheet.Cell("D5").Value = "Model"; sheet.Cell("E5").Value = equipmentName;
         sheet.Cell("A9").Value = "No.";
-        sheet.Cell("B9").Value = "Category";
-        sheet.Cell("C9").Value = "Part No.";
-        sheet.Cell("D9").Value = "Part Name";
-        sheet.Cell("E9").Value = "Description";
-        sheet.Cell("F9").Value = "Qty";
-        var header = sheet.Range("A9:F9");
+        sheet.Cell("B9").Value = "Part No.";
+        sheet.Cell("C9").Value = "Part Name";
+        sheet.Cell("D9").Value = "Description";
+        sheet.Cell("E9").Value = "Qty";
+        var header = sheet.Range("A9:E9");
         header.Style.Font.Bold = true;
         header.Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F3F5");
         var row = 10;
-        foreach (var item in lines)
+        var index = 1;
+        foreach (var categoryGroup in lines.GroupBy(item =>
+                     string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel))
         {
-            sheet.Cell(row, 1).Value = row - 9;
-            sheet.Cell(row, 2).Value = string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel;
-            sheet.Cell(row, 3).Value = item.PartNo;
-            sheet.Cell(row, 4).Value = item.PartName;
-            var descriptionCell = sheet.Cell(row, 5);
+            sheet.Range(row, 1, row, 5).Merge();
+            sheet.Cell(row, 1).Value = categoryGroup.Key;
+            sheet.Range(row, 1, row, 5).Style.Font.Bold = true;
+            sheet.Range(row, 1, row, 5).Style.Fill.BackgroundColor = XLColor.FromHtml("#E9ECEF");
+            sheet.Range(row, 1, row, 5).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            row++;
+
+            foreach (var item in categoryGroup)
+            {
+                sheet.Cell(row, 1).Value = index++;
+                sheet.Cell(row, 2).Value = item.PartNo;
+                sheet.Cell(row, 3).Value = item.PartName;
+                var descriptionCell = sheet.Cell(row, 4);
             foreach (var segment in DescriptionMarkupParser.Parse(item.Description))
             {
                 var richText = descriptionCell.GetRichText().AddText(segment.Text);
@@ -53,16 +62,17 @@ public static class DocumentExportService
                 else if (segment.Script == DescriptionScript.Subscript)
                     richText.SetVerticalAlignment(XLFontVerticalTextAlignmentValues.Subscript);
             }
-            sheet.Cell(row, 6).Value = item.IsFixed ? "(Default)" : item.Quantity.HasValue ? item.Quantity.Value : "";
-            sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
-            sheet.Row(row).Style.Alignment.WrapText = true;
-            row++;
+                sheet.Cell(row, 5).Value = item.IsFixed ? "(Default)" : item.Quantity.HasValue ? item.Quantity.Value : "";
+                sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
+                sheet.Row(row).Style.Alignment.WrapText = true;
+                row++;
+            }
         }
         sheet.Cell(row + 1, 1).Value = "Notes";
         sheet.Cell(row + 1, 2).Value = project.Notes;
-        sheet.Columns().AdjustToContents();
-        sheet.Column(6).Width = 55;
-        sheet.Column(4).Width = Math.Max(sheet.Column(4).Width, 28);
+        sheet.Columns(1, 5).AdjustToContents();
+        sheet.Column(5).Width = 12;
+        sheet.Column(3).Width = Math.Max(sheet.Column(3).Width, 28);
         sheet.SheetView.FreezeRows(9);
         sheet.RangeUsed()!.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
         sheet.RangeUsed()!.Style.Border.InsideBorder = XLBorderStyleValues.Hair;
@@ -76,7 +86,7 @@ public static class DocumentExportService
         {
             container.Page(page =>
             {
-                page.Size(PageSizes.A4.Landscape());
+                page.Size(PageSizes.A4);
                 page.Margin(28);
                 page.DefaultTextStyle(x => x.FontSize(9));
                 page.Header().Column(col =>
@@ -107,24 +117,32 @@ public static class DocumentExportService
                     {
                         table.ColumnsDefinition(columns =>
                         {
-                            columns.ConstantColumn(28); columns.RelativeColumn(1.2f);
-                            columns.RelativeColumn(1.0f); columns.RelativeColumn(1.8f);
-                            columns.RelativeColumn(3.4f); columns.ConstantColumn(42);
+                            columns.ConstantColumn(28);
+                            columns.RelativeColumn(1.0f);
+                            columns.RelativeColumn(1.8f);
+                            columns.RelativeColumn(3.4f);
+                            columns.ConstantColumn(42);
                         });
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "No.", "Category", "Part No.", "Part Name", "Description", "Qty" })
+                            foreach (var title in new[] { "No.", "Part No.", "Part Name", "Description", "Qty" })
                                 header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(title).Bold();
                         });
                         var index = 1;
-                        foreach (var item in lines)
+                        foreach (var categoryGroup in lines.GroupBy(item =>
+                                     string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel))
                         {
-                            var leadingValues = new[] { (index++).ToString(), string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel,
-                                item.PartNo, item.PartName };
-                            foreach (var value in leadingValues)
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
+                            table.Cell().ColumnSpan(5).Background(Colors.Grey.Lighten4)
+                                .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
+                                .Padding(5).Text(categoryGroup.Key).Bold();
 
-                            table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(description =>
+                            foreach (var item in categoryGroup)
+                            {
+                                var leadingValues = new[] { (index++).ToString(), item.PartNo, item.PartName };
+                                foreach (var value in leadingValues)
+                                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(value);
+
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(description =>
                             {
                                 description.Item().Text(text =>
                                 {
@@ -139,8 +157,9 @@ public static class DocumentExportService
                                 description.Item().Text(" ");
                             });
 
-                            table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
-                                .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
+                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                    .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
+                            }
                         }
                     });
                     if (!string.IsNullOrWhiteSpace(project.Notes))
