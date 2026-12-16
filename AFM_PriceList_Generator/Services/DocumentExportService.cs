@@ -35,7 +35,13 @@ public static class DocumentExportService
         sheet.Cell("E9").Value = "Qty";
         var header = sheet.Range("A9:E9");
         header.Style.Font.Bold = true;
-        header.Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F3F5");
+        header.Style.Fill.BackgroundColor = XLColor.White;
+        header.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        header.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        header.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+        header.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        header.Style.Border.OutsideBorderColor = XLColor.Black;
+        header.Style.Border.InsideBorderColor = XLColor.Black;
         var row = 10;
         var index = 1;
         foreach (var categoryGroup in lines.GroupBy(item =>
@@ -44,8 +50,13 @@ public static class DocumentExportService
             sheet.Range(row, 1, row, 5).Merge();
             sheet.Cell(row, 1).Value = categoryGroup.Key;
             sheet.Range(row, 1, row, 5).Style.Font.Bold = true;
-            sheet.Range(row, 1, row, 5).Style.Fill.BackgroundColor = XLColor.FromHtml("#E9ECEF");
+            sheet.Range(row, 1, row, 5).Style.Fill.BackgroundColor = XLColor.FromHtml("#CCFFCC");
+            sheet.Range(row, 1, row, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
             sheet.Range(row, 1, row, 5).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            sheet.Range(row, 1, row, 5).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            sheet.Range(row, 1, row, 5).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            sheet.Range(row, 1, row, 5).Style.Border.OutsideBorderColor = XLColor.Black;
+            sheet.Range(row, 1, row, 5).Style.Border.InsideBorderColor = XLColor.Black;
             row++;
 
             foreach (var item in categoryGroup)
@@ -67,6 +78,10 @@ public static class DocumentExportService
                 sheet.Cell(row, 5).Value = item.IsFixed ? "(Default)" : item.Quantity.HasValue ? item.Quantity.Value : "";
                 sheet.Row(row).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
                 sheet.Row(row).Style.Alignment.WrapText = true;
+                sheet.Range(row, 1, row, 5).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                sheet.Range(row, 1, row, 5).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                sheet.Range(row, 1, row, 5).Style.Border.OutsideBorderColor = XLColor.Black;
+                sheet.Range(row, 1, row, 5).Style.Border.InsideBorderColor = XLColor.Black;
                 row++;
             }
         }
@@ -82,9 +97,20 @@ public static class DocumentExportService
         workbook.SaveAs(path);
     }
 
+    private static byte[] LoadPdfLogo()
+    {
+        using var stream = typeof(DocumentExportService).Assembly
+            .GetManifestResourceStream("AFMSpecificationTool.Assets.parksystems-logo.svg")
+            ?? throw new InvalidOperationException("The embedded ParkSystems logo resource was not found.");
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        return memory.ToArray();
+    }
+
     public static void ExportPdf(SpecificationProject project, string path, string groupName, string equipmentName)
     {
         var lines = project.Lines.Where(x => x.Included).OrderBy(x => x.SortOrder).ToList();
+        var logoBytes = LoadPdfLogo();
         Document.Create(container =>
         {
             container.Page(page =>
@@ -92,10 +118,15 @@ public static class DocumentExportService
                 page.Size(PageSizes.A4);
                 page.Margin(28);
                 page.DefaultTextStyle(x => x.FontSize(9));
-                page.Header().Column(col =>
+                page.Header().Column(header =>
                 {
-                    col.Item().Text("PARKSYSTEMS PRICE LIST CONFIGURATION").FontSize(18).Bold();
-                    col.Item().PaddingTop(5).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
+                    header.Item().Row(row =>
+                    {
+                        row.RelativeItem().AlignMiddle()
+                            .Text("PARKSYSTEMS PRICE LIST CONFIGURATION").FontSize(18).Bold();
+                        row.ConstantItem(92).Height(42).AlignRight().Image(logoBytes).FitArea();
+                    });
+                    header.Item().PaddingTop(5).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
                 });
                 page.Content().PaddingVertical(12).Column(col =>
                 {
@@ -128,24 +159,25 @@ public static class DocumentExportService
                         table.Header(header =>
                         {
                             foreach (var title in new[] { "No.", "Part No.", "Part Name", "Qty" })
-                                header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(title).Bold();
+                                header.Cell().Background(Colors.White).Border(0.5f).BorderColor(Colors.Black)
+                                    .Padding(5).AlignCenter().Text(title).Bold();
                         });
                         var index = 1;
                         foreach (var categoryGroup in lines.GroupBy(item =>
                                      string.IsNullOrWhiteSpace(item.CategoryLabel) ? item.Category : item.CategoryLabel))
                         {
-                            table.Cell().ColumnSpan(4).Background(Colors.Grey.Lighten4)
-                                .BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
-                                .Padding(5).Text(categoryGroup.Key).Bold();
+                            table.Cell().ColumnSpan(4).Background("#CCFFCC")
+                                .Border(0.5f).BorderColor(Colors.Black)
+                                .Padding(5).AlignCenter().Text(categoryGroup.Key).Bold();
 
                             foreach (var item in categoryGroup)
                             {
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
                                     .Text((index++).ToString());
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
                                     .Text(item.PartNo);
 
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Column(details =>
+                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5).Column(details =>
                                 {
                                     details.Item().Text(item.PartName);
                                     details.Item().Text(" ");
@@ -161,7 +193,7 @@ public static class DocumentExportService
                                     });
                                 });
 
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5)
+                                table.Cell().Border(0.5f).BorderColor(Colors.Black).Padding(5)
                                     .Text(item.IsFixed ? "" : item.Quantity?.ToString("0.##") ?? "");
                             }
                         }
